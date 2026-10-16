@@ -1,28 +1,27 @@
 {% extends "base.html" %}
 
-{% block title %}ĐẤU TRƯỜNG THỊ GIÁC & CỬ CHỈ BÀN TAY (VISION & AIR-GESTURE){% endblock %}
+{% block title %}THỊ GIÁC MÁY TÍNH & TỪ ĐIỂN TỪ VỰNG TRỰC QUAN{% endblock %}
 
 {% block content %}
 <style>
-    /* CSS Bento Grid & Cyberpunk Glassmorphism */
+    /* BỐ CỤC SPLIT-VIEW & GLASSMORPHISM CYBERPUNK */
     .vision-container {
         display: flex;
         flex-direction: column;
-        gap: 20px;
-        max-width: 1400px;
+        gap: 16px;
+        max-width: 1560px;
         margin: 0 auto;
-        padding-bottom: 15px;
+        padding-bottom: 24px;
         position: relative;
     }
 
     .vision-hero-card {
-        background: rgba(15, 23, 42, 0.85);
-        border: 2px solid var(--glass-border);
-        border-radius: 20px;
-        padding: 22px 28px;
+        background: rgba(15, 23, 42, 0.88);
+        border: 1.5px solid var(--glass-border);
+        border-radius: 18px;
+        padding: 16px 24px;
         backdrop-filter: blur(16px);
-        box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.5);
-        position: relative;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
     }
 
     /* WORKSPACE NAVIGATION BAR */
@@ -31,26 +30,24 @@
         gap: 10px;
         background: rgba(15, 23, 42, 0.88);
         border: 1.5px solid var(--glass-border);
-        border-radius: 16px;
-        padding: 6px;
+        border-radius: 14px;
+        padding: 5px;
         backdrop-filter: blur(14px);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-        flex-wrap: wrap;
     }
 
     .ws-tab-btn {
         flex: 1;
-        min-width: 230px;
+        min-width: 200px;
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 10px;
+        gap: 8px;
         background: transparent;
         border: 1.5px solid transparent;
         color: #94a3b8;
-        padding: 12px 18px;
-        border-radius: 12px;
-        font-size: 13.5px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 13px;
         font-weight: 700;
         cursor: pointer;
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -58,11 +55,11 @@
 
     .ws-tab-btn:hover {
         color: #fff;
-        background: rgba(103, 232, 249, 0.08);
+        background: rgba(56, 189, 248, 0.08);
     }
 
     .ws-tab-btn.active {
-        background: linear-gradient(135deg, rgba(14, 165, 233, 0.35), rgba(6, 182, 212, 0.2));
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.3), rgba(6, 182, 212, 0.2));
         border-color: var(--neon-cyan);
         color: #fff;
         box-shadow: 0 4px 18px rgba(6, 182, 212, 0.35);
@@ -76,149 +73,46 @@
         padding: 2px 8px;
         border-radius: 10px;
         font-family: var(--text-mono);
-        transition: all 0.2s;
     }
 
-    .ws-tab-btn.active .ws-tab-badge {
-        background: rgba(6, 182, 212, 0.25);
-        border-color: var(--neon-cyan);
-        color: #fff;
+    /* CINEMA & SPLIT VIEW CONTAINER */
+    .vision-split-layout {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 16px;
+        align-items: start;
     }
 
-    .arena-workspace-panel {
-        display: none;
-        animation: fadeInWs 0.25s ease;
+    @media (max-width: 1080px) {
+        .vision-split-layout {
+            grid-template-columns: 1fr;
+        }
     }
 
-    .arena-workspace-panel.active {
-        display: block;
-    }
-
-    @keyframes fadeInWs {
-        from { opacity: 0; transform: translateY(6px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* GIAO DIỆN 1: KHUNG CAMERA CHIẾM DIỆN TÍCH LỚN NHẤT (CINEMA VIEW) */
-    .cinema-viewport-container {
-        width: 100%;
-        position: relative;
+    /* VIEWPORT CONTAINER */
+    .viewport-panel {
+        background: rgba(15, 23, 42, 0.85);
+        border: 1.5px solid var(--glass-border);
+        border-radius: 18px;
+        padding: 14px;
+        backdrop-filter: blur(14px);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
     }
 
     .viewport-wrapper {
         position: relative;
         width: 100%;
-        background: #020617;
-        overflow: hidden;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .viewport-wrapper.cinema-mode {
-        width: 100%;
         height: 58vh;
-        min-height: 380px;
-        max-height: 680px;
-        border-radius: 20px;
-        border: 2px solid rgba(34, 211, 238, 0.5);
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(6, 182, 212, 0.25);
-    }
-
-    /* GIAO DIỆN 2: CHẾ ĐỘ PIP THU NHỎ TRONG ĐẤU TRƯỜNG GHÉP CÂU */
-    .viewport-wrapper.pip-mode {
-        width: 300px;
-        height: 175px;
+        min-height: 420px;
+        max-height: 640px;
+        background: #020617;
         border-radius: 14px;
-        border: 2px solid var(--neon-cyan);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.95), 0 0 20px rgba(6, 182, 212, 0.4);
-    }
-
-    .cinema-dock-card {
-        background: rgba(15, 23, 42, 0.85);
-        border: 1.5px solid var(--glass-border);
-        border-radius: 18px;
-        padding: 18px 22px;
-        backdrop-filter: blur(14px);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-        margin-top: 14px;
-    }
-
-    .feedback-deck {
-        background: rgba(15, 23, 42, 0.85);
-        border: 1.5px solid rgba(103, 232, 249, 0.35);
-        border-radius: 16px;
-        padding: 16px 20px;
-        backdrop-filter: blur(14px);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    }
-
-    .live-detection-banner {
-        margin-top: 14px;
-        background: rgba(15, 23, 42, 0.9);
-        border: 1.5px solid rgba(103, 232, 249, 0.35);
-        border-radius: 16px;
-        padding: 14px 20px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-        flex-wrap: wrap;
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
-    }
-
-    /* GIAO DIỆN 3: KHO TỪ VỰNG DASHBOARD & GRID */
-    .vault-stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 14px;
-        margin-bottom: 16px;
-    }
-
-    .vault-stat-card {
-        background: rgba(15, 23, 42, 0.8);
-        border: 1px solid var(--glass-border);
-        border-radius: 14px;
-        padding: 14px 18px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-
-    .vault-card-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 14px;
-        margin-top: 14px;
-    }
-
-    .vault-word-card {
-        background: rgba(15, 23, 42, 0.85);
-        border: 1.5px solid rgba(103, 232, 249, 0.25);
-        border-radius: 14px;
-        padding: 16px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 12px;
-        transition: all 0.2s ease;
-    }
-
-    .vault-word-card:hover {
-        transform: translateY(-3px);
-        border-color: var(--neon-cyan);
-        box-shadow: 0 8px 25px rgba(6, 182, 212, 0.25);
-    }
-
-    /* BENTO CARD GENERAL */
-    .bento-card {
-        background: rgba(15, 23, 42, 0.75);
-        border: 1.5px solid var(--glass-border);
-        border-radius: 18px;
-        padding: 20px;
-        backdrop-filter: blur(12px);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-        display: flex;
-        flex-direction: column;
-        position: relative;
+        overflow: hidden;
+        border: 2px solid rgba(56, 189, 248, 0.4);
+        box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
     }
 
     #webcam-video {
@@ -228,7 +122,18 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transform: scaleX(-1); /* Lật gương cho camera tự nhiên */
+        transform: scaleX(-1);
+    }
+
+    #uploaded-video-player, #uploaded-image-preview {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #000;
+        z-index: 11;
     }
 
     #vision-canvas {
@@ -238,11 +143,11 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        z-index: 10;
+        z-index: 15;
         cursor: crosshair;
     }
 
-    /* HUD Metrics Overlay */
+    /* HUD METRICS OVERLAY */
     .hud-metrics {
         position: absolute;
         top: 12px;
@@ -251,562 +156,24 @@
         display: flex;
         gap: 8px;
         flex-wrap: wrap;
+        pointer-events: none;
     }
 
     .hud-pill {
-        background: rgba(2, 6, 23, 0.8);
-        border: 1px solid rgba(103, 232, 249, 0.4);
-        border-radius: 20px;
+        background: rgba(2, 6, 23, 0.85);
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        border-radius: 8px;
         padding: 4px 10px;
         font-size: 11px;
         font-family: var(--text-mono);
-        color: var(--neon-cyan);
-        display: flex;
+        color: #e2e8f0;
+        display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
         backdrop-filter: blur(8px);
     }
 
-    /* OMNI SCENE & CONTEXT STRIP (BÊN NGOÀI CAMERA - TINH GỌN, KHÔNG CHE KHUẤT TẦM NHÌN) */
-    .omni-scene-strip {
-        background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.9));
-        border: 1px solid rgba(103, 232, 249, 0.35);
-        border-radius: 12px;
-        padding: 8px 16px;
-        margin-bottom: 12px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-        backdrop-filter: blur(12px);
-        animation: fadeIn 0.25s ease;
-    }
-
-    .scene-strip-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .scene-strip-badges {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        flex-wrap: wrap;
-    }
-
-    .omni-strip-badge {
-        padding: 3px 10px;
-        border-radius: 8px;
-        font-size: 11.5px;
-        font-weight: 700;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-    }
-
-    .badge-scene {
-        color: #fbbf24;
-        background: rgba(245, 158, 11, 0.18);
-        border: 1px solid rgba(245, 158, 11, 0.4);
-    }
-
-    .badge-lighting {
-        color: #38bdf8;
-        background: rgba(56, 189, 248, 0.18);
-        border: 1px solid rgba(56, 189, 248, 0.4);
-    }
-
-    .badge-atmosphere {
-        color: #4ade80;
-        background: rgba(74, 222, 128, 0.18);
-        border: 1px solid rgba(74, 222, 128, 0.4);
-    }
-
-    .strip-close-btn {
-        background: none;
-        border: none;
-        color: #94a3b8;
-        cursor: pointer;
-        font-size: 13px;
-        padding: 2px 6px;
-        border-radius: 4px;
-        transition: all 0.2s;
-    }
-
-    .strip-close-btn:hover {
-        color: #f43f5e;
-        background: rgba(244, 63, 94, 0.15);
-    }
-
-    .scene-strip-caption {
-        margin-top: 6px;
-        padding-top: 6px;
-        border-top: 1px dashed rgba(103, 232, 249, 0.2);
-    }
-
-    .strip-caption-en {
-        color: #67e8f9;
-        font-size: 12.5px;
-        font-weight: 700;
-        display: block;
-        line-height: 1.4;
-    }
-
-    .strip-caption-vn {
-        color: #fef08a;
-        font-size: 11.5px;
-        font-style: italic;
-        display: block;
-        margin-top: 2px;
-        line-height: 1.35;
-    }
-
-    /* OMNI DOMAIN TAB SELECTOR */
-    .omni-domain-bar {
-        display: flex;
-        gap: 6px;
-        background: rgba(2, 6, 23, 0.7);
-        border: 1px solid rgba(103, 232, 249, 0.25);
-        border-radius: 10px;
-        padding: 4px;
-        flex-wrap: wrap;
-    }
-
-    .domain-btn {
-        background: transparent;
-        border: 1px solid transparent;
-        color: #94a3b8;
-        padding: 5px 11px;
-        border-radius: 7px;
-        font-size: 11.5px;
-        font-weight: 700;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        transition: all 0.18s ease;
-    }
-
-    .domain-btn:hover {
-        color: #fff;
-        background: rgba(103, 232, 249, 0.1);
-    }
-
-    .domain-btn.active {
-        background: linear-gradient(135deg, rgba(14, 165, 233, 0.35), rgba(6, 182, 212, 0.25));
-        border-color: var(--neon-cyan);
-        color: #fff;
-        box-shadow: 0 0 12px rgba(6, 182, 212, 0.35);
-    }
-
-    /* Domain Colors & Badges */
-    .token-domain-objects { border-color: #22d3ee !important; }
-    .token-domain-creatures { border-color: #4ade80 !important; }
-    .token-domain-scenes { border-color: #fbbf24 !important; }
-    .token-domain-environment { border-color: #c084fc !important; }
-
-    .domain-tag {
-        font-size: 9px;
-        padding: 1px 5px;
-        border-radius: 4px;
-        font-weight: 800;
-        letter-spacing: 0.3px;
-    }
-    .domain-tag.objects { background: rgba(34, 211, 238, 0.2); color: #22d3ee; }
-    .domain-tag.creatures { background: rgba(74, 222, 128, 0.2); color: #4ade80; }
-    .domain-tag.scenes { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
-    .domain-tag.environment { background: rgba(192, 132, 252, 0.2); color: #c084fc; }
-
-    .hud-gesture-badge {
-        position: absolute;
-        bottom: 12px;
-        left: 12px;
-        z-index: 20;
-        background: rgba(2, 6, 23, 0.88);
-        border: 1.5px solid var(--neon-pink);
-        color: #fff;
-        padding: 6px 14px;
-        border-radius: 12px;
-        font-size: 13px;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        box-shadow: 0 0 15px rgba(244, 63, 94, 0.3);
-    }
-
-    /* Scanning Laser Effect */
-    .scan-laser {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 3px;
-        background: linear-gradient(90deg, transparent, #22d3ee, #f43f5e, #22d3ee, transparent);
-        box-shadow: 0 0 15px #22d3ee;
-        z-index: 15;
-        display: none;
-        animation: scanMove 1.5s infinite ease-in-out;
-    }
-
-    @keyframes scanMove {
-        0% { top: 0%; opacity: 0.8; }
-        50% { top: 98%; opacity: 1; }
-        100% { top: 0%; opacity: 0.8; }
-    }
-
-    /* Interactive Floating Word Tokens */
-    .word-pool-container {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        min-height: 120px;
-        padding: 14px;
-        background: rgba(2, 6, 23, 0.5);
-        border: 1.5px dashed rgba(103, 232, 249, 0.3);
-        border-radius: 14px;
-        align-content: flex-start;
-    }
-
-    .word-token {
-        background: rgba(15, 23, 42, 0.95);
-        border: 2px solid var(--neon-cyan);
-        border-radius: 12px;
-        padding: 8px 12px;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        color: #fff;
-        cursor: grab;
-        user-select: none;
-        transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
-        box-shadow: 0 4px 12px rgba(6, 182, 212, 0.25);
-        touch-action: none;
-    }
-
-    .word-token:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(6, 182, 212, 0.4);
-    }
-
-    .word-token:active, .word-token.is-grabbed {
-        cursor: grabbing;
-        transform: scale(1.08);
-        border-color: var(--neon-pink);
-        box-shadow: 0 0 22px rgba(244, 63, 94, 0.7);
-        background: rgba(30, 41, 59, 0.98);
-    }
-
-    .word-token .cefr-badge {
-        font-size: 10px;
-        padding: 2px 6px;
-        border-radius: 6px;
-        background: rgba(103, 232, 249, 0.2);
-        color: var(--neon-cyan);
-        font-family: var(--text-mono);
-        font-weight: 700;
-    }
-
-    .word-token .word-ipa {
-        font-size: 11px;
-        color: #94a3b8;
-        font-family: var(--text-mono);
-    }
-
-    .word-token .btn-add-vocab {
-        background: rgba(34, 197, 94, 0.2);
-        border: 1px solid rgba(34, 197, 94, 0.4);
-        color: #4ade80;
-        border-radius: 6px;
-        padding: 2px 6px;
-        font-size: 10px;
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-    .word-token .btn-add-vocab:hover {
-        background: rgba(34, 197, 94, 0.4);
-    }
-
-    /* Sentence Assembly Deck */
-    .sentence-deck {
-        margin-top: 16px;
-        background: rgba(2, 6, 23, 0.6);
-        border: 2px solid rgba(244, 63, 94, 0.3);
-        border-radius: 14px;
-        padding: 16px;
-    }
-
-    .assembly-drop-zone {
-        min-height: 80px;
-        border: 2px dashed rgba(244, 63, 94, 0.5);
-        border-radius: 12px;
-        padding: 12px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        align-items: center;
-        background: rgba(15, 23, 42, 0.4);
-        transition: all 0.2s ease;
-    }
-
-    .assembly-drop-zone.drag-over, .assembly-drop-zone.air-hover {
-        border-color: #22d3ee;
-        background: rgba(6, 182, 212, 0.15);
-        box-shadow: inset 0 0 20px rgba(6, 182, 212, 0.35);
-    }
-
-    .assembly-drop-zone:empty::before {
-        content: 'Chạm hoặc kéo các thẻ từ vựng vào đây để ghép câu...';
-        color: #64748b;
-        font-style: italic;
-        font-size: 13px;
-        margin: auto;
-    }
-
-    /* VIRTUAL AIR CURSOR (CON TRỎ CỬ CHỈ TOÀN MÀN HÌNH) */
-    .air-pointer {
-        position: fixed;
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        background: rgba(34, 211, 238, 0.3);
-        border: 2.5px solid #22d3ee;
-        box-shadow: 0 0 20px #22d3ee, inset 0 0 10px rgba(34, 211, 238, 0.5);
-        pointer-events: none;
-        z-index: 999999;
-        transform: translate(-50%, -50%);
-        transition: transform 0.05s ease-out, border-color 0.15s ease, background-color 0.15s ease;
-        display: none;
-    }
-
-    .air-pointer.is-grabbing {
-        width: 24px;
-        height: 24px;
-        background: rgba(244, 63, 94, 0.6);
-        border-color: #f43f5e;
-        box-shadow: 0 0 25px #f43f5e, inset 0 0 12px #f43f5e;
-    }
-
-    .air-pointer .pointer-icon {
-        position: absolute;
-        top: -24px;
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: 15px;
-        filter: drop-shadow(0 0 6px rgba(0,0,0,0.8));
-    }
-
-    /* Mode Tabs */
-    .control-mode-toggle {
-        display: flex;
-        background: rgba(2, 6, 23, 0.7);
-        border-radius: 10px;
-        padding: 3px;
-        border: 1px solid var(--glass-border);
-    }
-
-    .mode-tab {
-        background: transparent;
-        border: none;
-        color: #94a3b8;
-        padding: 6px 14px;
-        border-radius: 8px;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-
-    .mode-tab.active {
-        background: rgba(14, 165, 233, 0.25);
-        color: var(--neon-cyan);
-        border: 1px solid rgba(14, 165, 233, 0.4);
-    }
-
-    /* Preset Button */
-    .preset-btn {
-        background: rgba(30, 41, 59, 0.8);
-        border: 1px solid rgba(103, 232, 249, 0.3);
-        color: #e2e8f0;
-        border-radius: 8px;
-        padding: 5px 10px;
-        font-size: 12px;
-        cursor: pointer;
-        transition: all 0.2s;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-    }
-    .preset-btn:hover {
-        background: rgba(6, 182, 212, 0.2);
-        border-color: #22d3ee;
-        color: #fff;
-    }
-
-    /* Cyber Buttons */
-    .cyber-btn {
-        background: linear-gradient(135deg, #0ea5e9, #06b6d4);
-        border: none;
-        border-radius: 10px;
-        color: #fff;
-        padding: 10px 18px;
-        font-weight: 700;
-        font-size: 13px;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        transition: all 0.2s;
-        box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
-    }
-    .cyber-btn:hover:not(:disabled) {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(6, 182, 212, 0.5);
-    }
-    .cyber-btn:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-
-    .cyber-btn-pink {
-        background: linear-gradient(135deg, #f43f5e, #e11d48);
-        box-shadow: 0 4px 15px rgba(244, 63, 94, 0.3);
-    }
-    .cyber-btn-pink:hover:not(:disabled) {
-        box-shadow: 0 6px 20px rgba(244, 63, 94, 0.5);
-    }
-
-    /* Feedback Deck */
-    .feedback-deck {
-        margin-top: 16px;
-        background: rgba(15, 23, 42, 0.95);
-        border: 1.5px solid var(--neon-cyan);
-        border-radius: 14px;
-        padding: 18px;
-        display: none;
-        animation: fadeIn 0.3s ease;
-    }
-
-    /* Filter Bar & Action Pills */
-    .pool-filter-bar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: rgba(15, 23, 42, 0.7);
-        border: 1px solid rgba(103, 232, 249, 0.2);
-        border-radius: 10px;
-        padding: 6px 10px;
-        margin-bottom: 10px;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .pool-filter-tab {
-        background: transparent;
-        border: 1px solid transparent;
-        color: #94a3b8;
-        padding: 4px 10px;
-        border-radius: 6px;
-        font-size: 11px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.15s ease;
-    }
-
-    .pool-filter-tab:hover {
-        color: #fff;
-        background: rgba(103, 232, 249, 0.1);
-    }
-
-    .pool-filter-tab.active {
-        background: rgba(6, 182, 212, 0.25);
-        color: var(--neon-cyan);
-        border-color: rgba(6, 182, 212, 0.5);
-    }
-
-    .action-pill-btn {
-        background: rgba(30, 41, 59, 0.85);
-        border: 1px solid rgba(103, 232, 249, 0.3);
-        color: #e2e8f0;
-        padding: 5px 11px;
-        border-radius: 8px;
-        font-size: 11px;
-        font-weight: 700;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        transition: all 0.2s;
-    }
-
-    .action-pill-btn:hover {
-        transform: translateY(-1px);
-    }
-
-    .btn-danger-pill {
-        border-color: rgba(244, 63, 94, 0.4);
-        color: #fda4af;
-        background: rgba(244, 63, 94, 0.15);
-    }
-    .btn-danger-pill:hover {
-        background: rgba(244, 63, 94, 0.3);
-        color: #fff;
-        border-color: #f43f5e;
-    }
-
-    .btn-primary-pill {
-        border-color: rgba(34, 211, 238, 0.4);
-        color: #67e8f9;
-        background: rgba(6, 182, 212, 0.15);
-    }
-    .btn-primary-pill:hover {
-        background: rgba(6, 182, 212, 0.3);
-        color: #fff;
-        border-color: #22d3ee;
-    }
-
-    .cyber-mini-select {
-        background: rgba(2, 6, 23, 0.9);
-        border: 1px solid rgba(103, 232, 249, 0.35);
-        color: #e2e8f0;
-        padding: 4px 8px;
-        border-radius: 6px;
-        font-size: 11px;
-        cursor: pointer;
-        outline: none;
-    }
-    .cyber-mini-select:focus {
-        border-color: var(--neon-cyan);
-    }
-
-    .sentence-builder-bar {
-        background: rgba(15, 23, 42, 0.7);
-        border: 1px solid rgba(244, 63, 94, 0.25);
-        border-radius: 10px;
-        padding: 8px 12px;
-        margin-bottom: 10px;
-    }
-
-    .quick-word-chip {
-        background: rgba(30, 41, 59, 0.9);
-        border: 1px solid rgba(148, 163, 184, 0.3);
-        color: #cbd5e1;
-        padding: 3px 8px;
-        border-radius: 6px;
-        font-size: 11px;
-        font-family: var(--text-mono);
-        cursor: pointer;
-        transition: all 0.15s ease;
-    }
-    .quick-word-chip:hover {
-        background: rgba(6, 182, 212, 0.25);
-        border-color: var(--neon-cyan);
-        color: #fff;
-        transform: translateY(-1px);
-    }
-
-    /* ========================================================================= */
-    /* VÒNG ĐỎ ĐỊNH VỊ & SOI VẬT THỂ (TARGET SPOTLIGHT RETICLE) - TINH GỌN & THUẦN TÚY */
-    /* ========================================================================= */
+    /* VÒNG ĐỎ SOI TIÊU ĐIỂM (TARGET SPOTLIGHT RETICLE) */
     .target-reticle {
         position: absolute;
         width: 90px;
@@ -824,19 +191,15 @@
         align-items: center;
         justify-content: center;
         user-select: none;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .target-reticle:active {
-        cursor: grabbing;
-    }
+    .target-reticle:active { cursor: grabbing; }
 
-    /* TÂM NGẮM VI MÔ (MICRO CROSSHAIR RETICLE) - TINH GỌN, CHUẨN XÁC, KHÔNG CHE KHUẤT */
     .target-reticle::before {
         content: '';
         position: absolute;
         width: 14px;
         height: 1.5px;
-        background: rgba(239, 68, 68, 0.75);
+        background: rgba(239, 68, 68, 0.8);
         pointer-events: none;
     }
     .target-reticle::after {
@@ -844,11 +207,10 @@
         position: absolute;
         width: 1.5px;
         height: 14px;
-        background: rgba(239, 68, 68, 0.75);
+        background: rgba(239, 68, 68, 0.8);
         pointer-events: none;
     }
 
-    /* TAY NẮM GÓC ĐỂ KÉO PHÓNG TO / THU NHỎ VÒNG ĐỎ */
     .reticle-resize-handle {
         position: absolute;
         right: -3px;
@@ -874,253 +236,424 @@
         color: #fff;
     }
 
-    .reticle-zoom-btn {
+    /* CONTROL DOCK */
+    .control-dock {
+        background: rgba(15, 23, 42, 0.9);
+        border: 1.5px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 14px 18px;
+        backdrop-filter: blur(14px);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .control-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .button-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    /* NÚT BẤM CÔNG NGHỆ (CYBER BUTTON) */
+    .cyber-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
         background: rgba(30, 41, 59, 0.85);
-        border: 1px solid rgba(239, 68, 68, 0.35);
-        color: #fca5a5;
+        border: 1.5px solid rgba(56, 189, 248, 0.35);
+        color: #e2e8f0;
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none;
+        user-select: none;
+    }
+    .cyber-btn:hover:not(:disabled) {
+        border-color: var(--neon-cyan);
+        color: #fff;
+        background: rgba(14, 165, 233, 0.25);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(6, 182, 212, 0.3);
+    }
+    .cyber-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+    .cyber-btn-primary {
+        background: linear-gradient(135deg, #0284c7, #06b6d4);
+        border-color: #38bdf8;
+        color: #fff;
+        box-shadow: 0 4px 15px rgba(6, 182, 212, 0.35);
+    }
+    .cyber-btn-primary:hover:not(:disabled) {
+        background: linear-gradient(135deg, #0369a1, #0891b2);
+        box-shadow: 0 6px 20px rgba(6, 182, 212, 0.5);
+    }
+    .cyber-btn-success {
+        background: linear-gradient(135deg, #10b981, #059669);
+        border-color: #34d399;
+        color: #fff;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
+    }
+    .cyber-btn-success:hover:not(:disabled) {
+        background: linear-gradient(135deg, #059669, #047857);
+        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+    }
+
+    /* SEGMENTED SWITCH */
+    .segmented-switch {
+        display: inline-flex;
+        background: rgba(2, 6, 23, 0.85);
+        border: 1.5px solid var(--glass-border);
+        border-radius: 10px;
+        padding: 3px;
+        gap: 3px;
+    }
+    .seg-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: transparent;
+        border: 1.5px solid transparent;
+        color: #94a3b8;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        user-select: none;
+    }
+    .seg-btn:hover { color: #fff; }
+    .seg-btn.active {
+        background: rgba(14, 165, 233, 0.25);
+        border-color: var(--neon-cyan);
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(6, 182, 212, 0.3);
+    }
+
+    /* CỘT PHẢI: BẢNG TỪ VỰNG HỌC THUẬT (INTERACTIVE LEXICON TABLE) */
+    .lexicon-panel {
+        background: rgba(15, 23, 42, 0.85);
+        border: 1.5px solid var(--glass-border);
+        border-radius: 18px;
+        padding: 16px;
+        backdrop-filter: blur(14px);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+        max-height: calc(58vh + 110px);
+        min-height: 480px;
+        overflow: hidden;
+    }
+
+    .lexicon-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px dashed rgba(56, 189, 248, 0.25);
+        padding-bottom: 10px;
+    }
+
+    .lexicon-search-bar {
+        position: relative;
+        width: 100%;
+    }
+    .lexicon-search-input {
+        width: 100%;
+        background: rgba(2, 6, 23, 0.8);
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        border-radius: 10px;
+        padding: 8px 12px 8px 36px;
+        color: #fff;
+        font-size: 13px;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+    .lexicon-search-input:focus {
+        border-color: var(--neon-cyan);
+        box-shadow: 0 0 12px rgba(6, 182, 212, 0.35);
+    }
+    .search-icon-pos {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+        pointer-events: none;
+        display: flex;
+    }
+
+    .lexicon-table-container {
+        flex: 1;
+        overflow-y: auto;
+        border-radius: 10px;
+        border: 1px solid rgba(56, 189, 248, 0.15);
+        background: rgba(2, 6, 23, 0.5);
+    }
+
+    /* BẢNG TỪ VỰNG */
+    .lexicon-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        text-align: left;
+    }
+    .lexicon-table th {
+        background: rgba(15, 23, 42, 0.95);
+        color: #94a3b8;
+        font-weight: 700;
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 10px 12px;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        border-bottom: 1.5px solid rgba(56, 189, 248, 0.3);
+    }
+    .lexicon-table td {
+        padding: 11px 12px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        color: #e2e8f0;
+        vertical-align: middle;
+        transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .lexicon-table tr.lexicon-row {
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .lexicon-table tr.lexicon-row:hover {
+        background: rgba(56, 189, 248, 0.12);
+    }
+    .lexicon-table tr.lexicon-row.is-active-highlight {
+        background: rgba(6, 182, 212, 0.22);
+        outline: 1.5px solid var(--neon-cyan);
+    }
+
+    /* BADGES */
+    .tag-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: rgba(56, 189, 248, 0.15);
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        color: #38bdf8;
+        font-weight: 800;
+        font-family: var(--text-mono);
+        font-size: 11.5px;
+    }
+    .cefr-badge {
+        font-size: 10px;
+        font-weight: 800;
+        padding: 2px 6px;
         border-radius: 6px;
-        width: 24px;
-        height: 24px;
+        font-family: var(--text-mono);
+    }
+    .cefr-a1 { background: rgba(34, 197, 94, 0.2); border: 1px solid #4ade80; color: #4ade80; }
+    .cefr-a2 { background: rgba(56, 189, 248, 0.2); border: 1px solid #38bdf8; color: #38bdf8; }
+    .cefr-b1 { background: rgba(245, 158, 11, 0.2); border: 1px solid #fbbf24; color: #fbbf24; }
+    .cefr-b2 { background: rgba(168, 85, 247, 0.2); border: 1px solid #c084fc; color: #c084fc; }
+    .cefr-c1 { background: rgba(244, 63, 94, 0.2); border: 1px solid #f43f5e; color: #f43f5e; }
+
+    /* ACTION BUTTONS TRONG HÀNG BẢNG */
+    .row-action-btn {
+        background: rgba(30, 41, 59, 0.8);
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        color: #cbd5e1;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
         transition: all 0.15s ease;
-        padding: 0;
     }
-    .reticle-zoom-btn:hover {
-        background: rgba(239, 68, 68, 0.3);
-        border-color: #ef4444;
+    .row-action-btn:hover {
+        background: rgba(14, 165, 233, 0.3);
+        border-color: var(--neon-cyan);
         color: #fff;
+        transform: scale(1.08);
     }
 
+    /* CONFIDENCE BAR */
+    .conf-bar-wrap {
+        width: 65px;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 3px;
+        overflow: hidden;
+        margin-top: 3px;
+    }
+    .conf-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #10b981, #06b6d4);
+        border-radius: 3px;
+    }
 
-
-    /* ========================================================================= */
-    /* AR LIVE SENTENCE DOCK TRỰC TIẾP TRONG CAMERA                              */
-    /* ========================================================================= */
-    .ar-camera-sentence-dock {
+    /* TOOLTIP DẤU HỎI (?) */
+    .cyber-tooltip-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+    }
+    .cyber-tooltip-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: rgba(103, 232, 249, 0.15);
+        border: 1px solid rgba(103, 232, 249, 0.4);
+        color: var(--neon-cyan);
+        font-size: 10px;
+        font-weight: 800;
+        cursor: help;
+    }
+    .cyber-tooltip-content {
+        visibility: hidden;
+        opacity: 0;
         position: absolute;
-        bottom: 12px;
-        left: 12px;
-        right: 12px;
-        z-index: 26;
-        background: rgba(15, 23, 42, 0.92);
-        border: 1.5px solid rgba(103, 232, 249, 0.45);
-        border-radius: 16px;
+        bottom: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(15, 23, 42, 0.98);
+        border: 1.5px solid var(--neon-cyan);
+        border-radius: 10px;
+        padding: 8px 12px;
+        color: #e2e8f0;
+        font-size: 11.5px;
+        line-height: 1.4;
+        width: 240px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+        z-index: 100;
+        pointer-events: none;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .cyber-tooltip-wrap:hover .cyber-tooltip-content {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    /* SCENE CAPTION BANNER */
+    .scene-caption-card {
+        background: linear-gradient(135deg, rgba(2, 6, 23, 0.92), rgba(15, 23, 42, 0.88));
+        border: 1.5px solid rgba(56, 189, 248, 0.3);
+        border-radius: 14px;
         padding: 12px 16px;
-        backdrop-filter: blur(14px);
-        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.8), 0 0 25px rgba(6, 182, 212, 0.25);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+        gap: 6px;
+        transition: all 0.25s ease;
     }
-
-    .ar-camera-sentence-dock.is-collapsed {
-        transform: translateY(calc(100% - 44px));
-        opacity: 0.88;
-    }
-
-    .ar-dock-header {
+    .scene-caption-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
+        border-bottom: 1px dashed rgba(56, 189, 248, 0.2);
+        padding-bottom: 6px;
+        margin-bottom: 2px;
     }
-
-    .ar-mini-btn {
-        background: rgba(30, 41, 59, 0.85);
-        border: 1px solid rgba(148, 163, 184, 0.3);
-        color: #cbd5e1;
-        padding: 3px 8px;
-        border-radius: 6px;
-        font-size: 11px;
-        cursor: pointer;
-        transition: all 0.15s ease;
-    }
-    .ar-mini-btn:hover {
-        background: rgba(6, 182, 212, 0.3);
-        border-color: var(--neon-cyan);
-        color: #fff;
-    }
-
-    .ar-sentence-drop-zone {
-        min-height: 48px;
-        border: 1.5px dashed rgba(103, 232, 249, 0.4);
-        border-radius: 12px;
-        padding: 8px 12px;
+    .scene-caption-title {
         display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
         align-items: center;
-        background: rgba(2, 6, 23, 0.65);
-        transition: all 0.2s ease;
+        gap: 8px;
+        font-size: 11.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--neon-cyan);
     }
-
-    .ar-sentence-drop-zone:empty::before {
-        content: '🧩 Chạm thẻ từ bên dưới hoặc ở vòng đỏ để đưa chữ vào câu ngay tại camera...';
-        color: #64748b;
+    .scene-caption-text-en {
+        color: #38bdf8;
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: 0.2px;
+    }
+    .scene-caption-text-vn {
+        color: #94a3b8;
         font-size: 12px;
         font-style: italic;
+        line-height: 1.4;
+    }
+    .scene-chips-wrap {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 4px;
     }
 
-    .ar-sentence-drop-zone.drag-over, .ar-sentence-drop-zone.air-hover {
-        border-color: #f43f5e;
-        background: rgba(244, 63, 94, 0.15);
-        box-shadow: inset 0 0 20px rgba(244, 63, 94, 0.35);
+    /* ANIMATION */
+    .pulse-ready {
+        animation: pulseReadyAnimation 1.2s infinite alternate !important;
+        box-shadow: 0 0 25px rgba(16, 185, 129, 0.8) !important;
+    }
+    @keyframes pulseReadyAnimation {
+        0% { transform: scale(1); filter: brightness(1); }
+        100% { transform: scale(1.05); filter: brightness(1.2); }
     }
 
-    /* AR FEEDBACK MODAL NỔI TRONG CAMERA */
-    .ar-feedback-modal {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 90%;
-        max-width: 500px;
-        background: rgba(15, 23, 42, 0.96);
-        border: 2px solid var(--neon-cyan);
-        border-radius: 18px;
-        padding: 20px;
-        backdrop-filter: blur(20px);
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(6, 182, 212, 0.4);
-        z-index: 50;
-        display: none;
-        animation: zoomInAr 0.25s ease-out;
-    }
-
-    @keyframes zoomInAr {
-        from { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
-        to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    }
-
-    /* ========================================================================= */
-    /* TỐI ƯU HÓA ĐA THIẾT BỊ / MOBILE-FIRST (ĐIỆN THOẠI & TABLET)               */
-    /* ========================================================================= */
-    @media (max-width: 768px) {
-        .vision-container {
-            padding: 8px 6px !important;
-        }
-
-        .vision-hero-card {
-            padding: 12px 14px !important;
-            margin-bottom: 10px !important;
-        }
-
-        .workspace-nav-bar {
-            gap: 6px !important;
-            margin-bottom: 10px !important;
-            flex-direction: column !important;
-        }
-
-        .ws-tab-btn {
-            width: 100% !important;
-            padding: 11px 14px !important;
-            font-size: 13.5px !important;
-            min-height: 48px !important;
-            justify-content: space-between !important;
-        }
-
-        /* Khung Camera co giãn chuẩn tỉ lệ điện thoại thông minh */
-        .viewport-wrapper.cinema-mode {
-            width: 100% !important;
-            height: auto !important;
-            aspect-ratio: 4 / 3 !important;
-            min-height: 330px !important;
-            max-height: 460px !important;
-            border-radius: 14px !important;
-        }
-
-        .assembly-drop-zone {
-            min-height: 60px !important;
-            padding: 8px 10px !important;
-            gap: 6px !important;
-        }
-
-
-
-
-        .cinema-dock-card {
-            padding: 12px 14px !important;
-            border-radius: 14px !important;
-            margin-top: 10px !important;
-        }
-
-        /* Touch Targets chuẩn ngón tay cái WCAG >= 44px */
-        .cyber-btn {
-            min-height: 44px !important;
-            padding: 10px 14px !important;
-            font-size: 13px !important;
-        }
-
-        .action-pill-btn {
-            min-height: 38px !important;
-            padding: 6px 12px !important;
-            font-size: 12px !important;
-        }
-
-        .quick-word-chip {
-            min-height: 36px !important;
-            padding: 6px 10px !important;
-            font-size: 12px !important;
-            display: inline-flex !important;
-            align-items: center !important;
-        }
-
-        .live-detection-banner {
-            padding: 10px 12px !important;
-            gap: 10px !important;
-            margin-top: 10px !important;
-        }
-
-        .live-detection-banner > div:first-child {
-            width: 100% !important;
-        }
-
-        #live-detection-chips {
-            max-height: 120px !important;
-            overflow-y: auto !important;
-            width: 100% !important;
-        }
-
-        /* Loại bỏ hoàn toàn PiP gây che khuất */
-        #pip-viewport-host {
-            display: none !important;
-        }
+    /* SVG ICON BASE */
+    .svg-icon {
+        display: inline-block;
+        flex-shrink: 0;
+        vertical-align: middle;
     }
 </style>
-
-<!-- CON TRỎ CỬ CHỈ BÀN TAY TOÀN MÀN HÌNH -->
-<div id="air-pointer" class="air-pointer">
-    <div class="pointer-icon" id="air-pointer-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v7"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.83L7 15"/></svg>
-    </div>
-</div>
 
 <div class="vision-container">
     <!-- HERO HEADER -->
     <div class="vision-hero-card">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
             <div style="display: flex; align-items: center; gap: 14px;">
-                <span style="display: inline-flex; align-items: center; color: var(--neon-cyan);">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span style="color: var(--neon-cyan); display: flex;">
+                    <svg class="svg-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="22" y1="12" x2="18" y2="12"/>
+                        <line x1="6" y1="12" x2="2" y2="12"/>
+                        <line x1="12" y1="6" x2="12" y2="2"/>
+                        <line x1="12" y1="22" x2="12" y2="18"/>
+                    </svg>
                 </span>
                 <div>
-                    <h1 style="color: var(--neon-cyan); font-size: 20px; font-weight: 800; margin: 0; letter-spacing: 0.5px;">
-                        ĐẤU TRƯỜNG THỊ GIÁC & CỬ CHỈ BÀN TAY (AIR-GESTURE ARENA)
+                    <h1 style="color: var(--neon-cyan); font-size: 19px; font-weight: 800; margin: 0; letter-spacing: 0.5px;">
+                        THỊ GIÁC MÁY TÍNH & TỪ ĐIỂN TỪ VỰNG TRỰC QUAN (VISUAL OBJECT & LEXICON SYSTEM)
                     </h1>
-                    <p style="color: #94a3b8; font-size: 13px; margin: 4px 0 0 0;">
-                        100% Offline Vision Transformer OWL-ViT • Nhận diện chi tiết bộ phận đồ vật đa tầng • Kẹp thả chữ không chạm!
+                    <p style="color: #94a3b8; font-size: 12.5px; margin: 3px 0 0 0;">
+                        Khoanh vùng trực tiếp lên ảnh • Phân cấp nhận diện đa tầng • Độ chính xác cao trên ảnh mờ & đông đúc
                     </p>
                 </div>
             </div>
 
+            <!-- PHÍM TẮT -->
             <div style="display: flex; align-items: center; gap: 8px;">
                 <span style="font-size: 12px; color: #94a3b8;">Phím tắt:</span>
-                <span class="quick-word-chip" style="cursor: pointer;" onclick="switchWorkspace('scanner')" title="Phím 1: Camera AR, Vòng đỏ & Ghép câu">1: Camera AR & Soi Chi Tiết</span>
-                <span class="quick-word-chip" style="cursor: pointer;" onclick="switchWorkspace('vault')" title="Phím 2: Kho từ vựng & SRS">2: Kho Từ Vựng SRS</span>
+                <button type="button" class="cyber-btn" style="padding: 4px 10px; font-size: 11px;" onclick="switchWorkspace('scanner')">
+                    1: Quét Ảnh Trực Quan
+                </button>
+                <button type="button" class="cyber-btn" style="padding: 4px 10px; font-size: 11px;" onclick="switchWorkspace('vault')">
+                    2: Kho Từ Vựng SRS
+                </button>
             </div>
         </div>
     </div>
@@ -1128,632 +661,466 @@
     <!-- WORKSPACE NAVIGATION TABS -->
     <div class="workspace-nav-bar">
         <button type="button" class="ws-tab-btn active" id="ws-btn-scanner" onclick="switchWorkspace('scanner')">
-            <span style="display: inline-flex; align-items: center;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-            </span>
-            <span>1. Đấu Trường Camera AR & Soi Chi Tiết (Ghép Câu Trực Tiếp)</span>
+            <svg class="svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span>1. Khung Nhìn Thị Giác & Bảng Từ Vựng</span>
             <span class="ws-tab-badge" id="badge-detected-count">0 vật thể</span>
         </button>
         <button type="button" class="ws-tab-btn" id="ws-btn-vault" onclick="switchWorkspace('vault')">
-            <span style="display: inline-flex; align-items: center;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-            </span>
+            <svg class="svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
             <span>2. Kho Từ Vựng Thị Giác & Lộ Trình SRS</span>
-            <span class="ws-tab-badge" id="badge-vault-count">0 từ đã quét</span>
+            <span class="ws-tab-badge" id="badge-vault-count">0 từ đã lưu</span>
         </button>
     </div>
 
-    <!-- GIAO DIỆN 1: ĐẤU TRƯỜNG CAMERA AR & SOI CHI TIẾT (ALL-IN-ONE) -->
-    <!-- ========================================================================================= -->
-    <div class="arena-workspace-panel active" id="workspace-scanner">
-        <div id="cinema-viewport-host" class="cinema-viewport-container">
-            <!-- KHUNG CAMERA CHÍNH MỞ RỘNG TỐI ĐA -->
-            <div class="viewport-wrapper cinema-mode" id="viewport-wrapper" ondragover="handleViewportDragOver(event)" ondragleave="handleViewportDragLeave(event)" ondrop="handleViewportDrop(event)">
-                <video id="webcam-video" autoplay playsinline muted></video>
-                <video id="uploaded-video-player" playsinline controls style="display: none; width: 100%; height: 100%; object-fit: contain; position: absolute; top: 0; left: 0; z-index: 12; background: #000;"></video>
-                <img id="uploaded-image-preview" style="display: none; width: 100%; height: 100%; object-fit: contain; position: absolute; top: 0; left: 0; z-index: 11; background: #000;" alt="Uploaded Preview">
-                <canvas id="vision-canvas"></canvas>
-                <div class="scan-laser" id="scan-laser"></div>
-
-                <!-- Thanh điều khiển chế độ Tệp tải lên -->
-                <div id="media-mode-bar" style="display: none; position: absolute; top: 12px; right: 60px; z-index: 25; background: rgba(15, 23, 42, 0.92); border: 1px solid var(--neon-cyan); border-radius: 10px; padding: 4px 10px; align-items: center; gap: 8px; backdrop-filter: blur(8px);">
-                    <span id="media-mode-label" style="font-size: 11px; color: #67e8f9; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-                        <span>Chế độ Video Tải Lên</span>
-                    </span>
-                    <button type="button" class="action-pill-btn btn-danger-pill" style="padding: 2px 8px; font-size: 10px; display: inline-flex; align-items: center; gap: 4px;" onclick="closeUploadedMedia()">
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                        <span>Đóng tệp</span>
-                    </button>
-                </div>
-
-                <!-- Nút Phóng to / Thu nhỏ Fullscreen & Trở lại Cinema View -->
-                <div style="position: absolute; top: 12px; right: 12px; z-index: 25;">
-                    <button type="button" class="action-pill-btn" onclick="toggleFullscreenViewport()" title="Phóng to toàn màn hình" style="display: inline-flex; align-items: center;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><polyline points="21 15 21 21 15 21"/><polyline points="3 9 3 3 9 3"/></svg>
-                    </button>
-                </div>
-
-                <!-- HUD Overlays -->
-                <div class="hud-metrics">
-                    <div class="hud-pill" id="fps-hud" style="display: inline-flex; align-items: center; gap: 4px;">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                        <span>FPS: --</span>
-                    </div>
-                    <div class="hud-pill" id="latency-hud" style="display: inline-flex; align-items: center; gap: 4px;">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        <span>Suy luận: -- ms</span>
-                    </div>
-                    <div class="hud-pill" id="status-hud" style="display: inline-flex; align-items: center; gap: 4px;">
-                        <span id="cam-status-dot" style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 6px #ef4444;"></span>
-                        <span>Camera: Đang tắt</span>
-                    </div>
-                </div>
-
-                <div class="hud-gesture-badge" id="gesture-hud">
-                    <span id="gesture-emoji" style="display: inline-flex; align-items: center;">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v7"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.83L7 15"/></svg>
-                    </span>
-                    <span id="gesture-text">Chưa thấy bàn tay</span>
-                </div>
-
-                <!-- VÒNG ĐỎ SOI & QUÉT VẬT THỂ (TARGET SPOTLIGHT RETICLE) - TINH GỌN, THUẦN TÚY -->
-                <div id="target-reticle" class="target-reticle" style="left: 50%; top: 40%;" title="Kéo hoặc chạm để ngắm vật thể. Kéo góc hoặc cuộn chuột để phóng to / thu nhỏ">
-                    <!-- Nút tay nắm góc để phóng to / thu nhỏ vòng đỏ -->
-                    <div id="reticle-resize-handle" class="reticle-resize-handle" title="Kéo để phóng to / thu nhỏ vòng đỏ">
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 3 21 3 21 9"/><line x1="14" y1="10" x2="21" y2="3"/><polyline points="9 21 3 21 3 15"/><line x1="10" y1="14" x2="3" y2="21"/></svg>
-                    </div>
-                </div>
-
-                <!-- AR FEEDBACK MODAL (BẢNG KẾT QUẢ ĐÁNH GIÁ NGỮ PHÁP NỔI TRONG CAMERA) -->
-                <div id="ar-feedback-modal" class="ar-feedback-modal">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                        <span style="font-weight: 800; color: var(--neon-cyan); font-size: 15px; display: flex; align-items: center; gap: 6px;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-                            <span>KẾT QUẢ ĐÁNH GIÁ (MASTER G)</span>
-                        </span>
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <span id="score-badge" style="background: rgba(34, 197, 94, 0.25); color: #4ade80; border: 1.5px solid #4ade80; padding: 3px 10px; border-radius: 12px; font-weight: 800; font-size: 13.5px;">
-                                100/100
-                            </span>
-                            <button type="button" class="ar-mini-btn" onclick="closeArFeedbackModal()" style="padding: 3px 8px; display: inline-flex; align-items: center;">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div style="background: rgba(2, 6, 23, 0.85); padding: 10px 14px; border-radius: 10px; margin-bottom: 10px; border: 1px solid rgba(103, 232, 249, 0.2);">
-                        <div style="font-size: 11px; color: #94a3b8;">Câu của bạn:</div>
-                        <div id="result-original" style="color: #fff; font-size: 14px; font-weight: 600; margin-top: 2px;"></div>
-                        <div style="font-size: 11px; color: #4ade80; margin-top: 6px;">Câu chuẩn hóa đề xuất:</div>
-                        <div id="result-corrected" style="color: #4ade80; font-size: 14px; font-weight: 600; margin-top: 2px;"></div>
-                    </div>
-
-                    <div style="background: rgba(30, 41, 59, 0.7); padding: 10px 14px; border-radius: 10px; border-left: 3px solid var(--neon-pink);">
-                        <div style="font-size: 11px; color: var(--neon-pink); font-weight: 700;">Nhận xét Sư phạm:</div>
-                        <div id="result-critique" style="color: #cbd5e1; font-size: 12.5px; line-height: 1.5; margin-top: 3px; white-space: pre-line;"></div>
-                    </div>
-
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
-                        <div id="result-exp" style="color: #fbbf24; font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                            <span>+50 EXP</span>
-                        </div>
-                        <button type="button" class="cyber-btn" onclick="closeArFeedbackModal()" style="padding: 6px 14px; font-size: 12px;">
-                            Tiếp Tục Luyện Tập ➔
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- OMNI SCENE & CONTEXT STRIP (BỐI CẢNH TOÀN CẢNH TINH GỌN BÊN NGOÀI CAMERA) -->
-        <div id="omni-scene-strip" class="omni-scene-strip" style="display: none;">
-            <div class="scene-strip-header">
-                <div class="scene-strip-badges">
-                    <span class="omni-strip-badge badge-scene" id="strip-scene-name" title="Khung cảnh & Không gian">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4"/></svg>
-                        <span id="strip-scene-text">Không gian: Đang phân tích...</span>
-                    </span>
-                    <span class="omni-strip-badge badge-lighting" id="strip-lighting-name" title="Điều kiện ánh sáng">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
-                        <span id="strip-lighting-text">Ánh sáng: Tự nhiên</span>
-                    </span>
-                    <span class="omni-strip-badge badge-atmosphere" id="strip-atmosphere-name" title="Bầu không khí bối cảnh">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13a5 5 0 0 0 5-5c0-3-2-5-5-5s-5 2-5 5a5 5 0 0 0 5 5Z"/></svg>
-                        <span id="strip-atmosphere-text">Bầu không khí: Cân bằng</span>
-                    </span>
-                </div>
-                <button type="button" class="strip-close-btn" onclick="toggleSceneStrip(false)" title="Đóng thanh bối cảnh">✕ Đóng</button>
-            </div>
-            <div class="scene-strip-caption" id="strip-caption-strip">
-                <span class="strip-caption-en" id="strip-caption-en"></span>
-                <span class="strip-caption-vn" id="strip-caption-vn"></span>
-            </div>
-        </div>
-
-        <!-- LIVE DETECTED VOCABULARY STRIP (DẢI TỪ VỰNG QUÉT TRỰC TIẾP) -->
-        <div class="live-detection-banner" id="live-detection-banner">
-            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                <span style="display: inline-flex; align-items: center; color: var(--neon-cyan);">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
-                </span>
-                <div>
-                    <span style="font-weight: 700; color: #fff; font-size: 13px;">Từ vựng vừa quét:</span>
-                    <span style="font-size: 11px; color: #94a3b8; margin-left: 4px;">(Nhãn song ngữ Anh - Việt & CEFR)</span>
-                </div>
-                <div id="live-detection-chips" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-                    <span style="color: #64748b; font-style: italic; font-size: 12px;">Chưa quét vật thể. Hãy bấm "Bật Camera" hoặc tải ảnh/video...</span>
-                </div>
-            </div>
-
-            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                <button type="button" class="cyber-btn cyber-btn-pink" onclick="focusArSentenceDock()" style="padding: 9px 16px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a2 2 0 0 1 2-2h1a2 2 0 1 0 4 0h1a2 2 0 0 1 2 2v1a2 2 0 1 0 0 4v1a2 2 0 0 1-2 2h-1a2 2 0 1 0-4 0H6a2 2 0 0 1-2-2v-1a2 2 0 1 0 0-4Z"/></svg>
-                    <span>Ghép Câu Với Từ Đã Quét ➔</span>
-                </button>
-                <button type="button" class="cyber-btn" onclick="switchWorkspace('vault')" style="padding: 9px 16px; font-size: 12.5px; background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(103, 232, 249, 0.4); display: inline-flex; align-items: center; gap: 6px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-                    <span>Mở Kho Từ Vựng & SRS</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- CINEMA CONTROL DOCK (THANH CÔNG CỤ ĐIỀU KHIỂN THỊ GIÁC TOÀN DIỆN) -->
-        <div class="cinema-dock-card">
-            <!-- HÀNG 1: CÁC NÚT HÀNH ĐỘNG CHÍNH -->
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                    <button id="btn-toggle-camera" class="cyber-btn" onclick="toggleCamera()" style="display: inline-flex; align-items: center; gap: 6px;">
-                        <span id="cam-icon" style="display: inline-flex; align-items: center;">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-                        </span>
+    <!-- WORKSPACE 1: GIAO DIỆN SPLIT-VIEW CHÍNH -->
+    <div id="workspace-scanner">
+        <!-- THANH CÔNG CỤ ĐIỀU KHIỂN THỊ GIÁC -->
+        <div class="control-dock" style="margin-bottom: 16px;">
+            <!-- HÀNG 1: NGUỒN ẢNH + XOAY CAM + CHỤP ẢNH + XÓA ẢNH + 2 CHẾ ĐỘ QUÉT + NÚT QUÉT HÀNH ĐỘNG -->
+            <div class="control-row">
+                <!-- CỤM TRÁI: NGUỒN DỮ LIỆU & CAMERA ĐIỆN THOẠI -->
+                <div class="button-group">
+                    <button id="btn-toggle-camera" class="cyber-btn" onclick="toggleCamera()">
+                        <svg class="svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                            <circle cx="12" cy="13" r="3"/>
+                        </svg>
                         <span id="cam-text">Bật Camera</span>
                     </button>
 
-                    <button id="btn-scan-frame" class="cyber-btn" onclick="captureAndScan()" disabled style="background: linear-gradient(135deg, #10b981, #059669); border: 1.5px solid #34d399; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35); display: inline-flex; align-items: center; gap: 6px;">
-                        <span style="display: inline-flex; align-items: center;">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m14.31 8 5.74 9.94"/><path d="M9.69 8h11.48"/><path d="m7.38 12 5.74-9.94"/><path d="M9.69 16 3.95 6.06"/><path d="M14.31 16H2.83"/><path d="m16.62 12-5.74 9.94"/></svg>
-                        </span>
-                        <span>Quét Chi Tiết Đồ Vật</span>
+                    <!-- XOAY CAMERA TRƯỚC / SAU (CHO ĐIỆN THOẠI & WEBCAM) -->
+                    <button id="btn-switch-camera" class="cyber-btn" onclick="switchCameraFacing()" title="Đổi camera trước / sau (Cho điện thoại & webcam)" style="padding: 8px 12px;">
+                        <svg class="svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                        </svg>
+                        <span id="switch-cam-text">Xoay Cam</span>
                     </button>
 
-                    <button id="btn-video-autoscan" class="cyber-btn" onclick="toggleVideoAutoScan()" style="display: none; background: rgba(168, 85, 247, 0.25); border: 1.5px solid #c084fc; box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3); align-items: center; gap: 6px;">
-                        <span id="video-autoscan-icon" style="display: inline-flex; align-items: center;">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-                        </span>
-                        <span id="video-autoscan-text">Quét Video Tự Động</span>
+                    <!-- CHỤP ẢNH TỨC THÌ (FREEZE-FRAME SNAPSHOT) -->
+                    <button id="btn-take-snapshot" class="cyber-btn cyber-btn-primary" onclick="takeSnapshotFrame()" title="Chụp lại khung hình camera hiện tại để quét (không lưu về máy)" style="padding: 8px 14px;">
+                        <svg class="svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M3 7h3l2-3h8l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/>
+                        </svg>
+                        <span>Chụp Ảnh</span>
                     </button>
 
-                    <!-- UPLOAD MEDIA -->
+                    <!-- XÓA ẢNH HIỆN TẠI -->
+                    <button id="btn-clear-media" class="cyber-btn" onclick="clearCurrentMedia()" title="Xóa ảnh hiện tại để quét ảnh khác hoặc quay lại camera" style="padding: 8px 12px; border-color: rgba(239, 68, 68, 0.4);">
+                        <svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                            <line x1="10" y1="11" x2="10" y2="17"/>
+                            <line x1="14" y1="11" x2="14" y2="17"/>
+                        </svg>
+                        <span style="color: #fca5a5;">Xóa Ảnh</span>
+                    </button>
+
                     <input type="file" id="media-file-input" accept="image/*,video/*" style="display:none;" onchange="handleMediaFileUpload(event)">
-                    <button id="btn-upload-media" class="cyber-btn" onclick="document.getElementById('media-file-input').click()" style="background: linear-gradient(135deg, #0ea5e9, #2563eb); border: 1.5px solid #38bdf8; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.35); display: inline-flex; align-items: center; gap: 6px;">
-                        <span id="upload-icon" style="display: inline-flex; align-items: center;">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                        </span>
-                        <span id="upload-text">Tải Ảnh / Video (≤25MB)</span>
+                    <button id="btn-upload-media" class="cyber-btn" onclick="document.getElementById('media-file-input').click()">
+                        <svg class="svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                        <span id="upload-text">Tải Tệp</span>
                     </button>
 
-                    <!-- BẬT/TẮT VÀ PHÓNG TO / THU NHỎ VÒNG ĐỎ -->
-                    <button id="btn-toggle-reticle" class="cyber-btn" onclick="toggleTargetReticle()" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(220, 38, 38, 0.35)); border: 1.5px solid #ef4444; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3); display: inline-flex; align-items: center; gap: 6px;">
-                        <span id="reticle-icon" style="display: inline-flex; align-items: center;">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-                        </span>
-                        <span id="reticle-text">Vòng Đỏ: Bật</span>
-                    </button>
-
-                    <!-- THANH PHÓNG TO / THU NHỎ VÒNG ĐỎ -->
-                    <div id="reticle-zoom-dock" style="display: flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 10px; padding: 4px 10px;">
-                        <span style="font-size: 11px; color: #f87171; font-weight: 700;">Cỡ:</span>
-                        <button type="button" class="reticle-zoom-btn" onclick="stepReticleZoom(-15)" title="Thu nhỏ vòng đỏ">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <!-- CHẾ ĐỘ QUÉT KÉP -->
+                    <div class="segmented-switch" id="scan-mode-toggle">
+                        <button type="button" class="seg-btn active" id="scan-mode-full-btn" onclick="setScanMode('full')" title="Quét toàn bộ khung hình ảnh/camera">
+                            <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                <line x1="9" y1="9" x2="15" y2="15"/>
+                                <line x1="15" y1="9" x2="9" y2="15"/>
+                            </svg>
+                            <span>Quét Toàn Bộ</span>
                         </button>
-                        <input type="range" id="reticle-size-slider" min="35" max="220" value="90" oninput="setReticleDiameter(this.value)" style="width: 75px; accent-color: #ef4444; cursor: pointer;">
-                        <button type="button" class="reticle-zoom-btn" onclick="stepReticleZoom(15)" title="Phóng to vòng đỏ">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <button type="button" class="seg-btn" id="scan-mode-reticle-btn" onclick="setScanMode('reticle')" title="Bật vòng tròn đỏ để di chuyển và quét tập trung vào tâm vật thể">
+                            <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <circle cx="12" cy="12" r="4"/>
+                                <circle cx="12" cy="12" r="1"/>
+                            </svg>
+                            <span>Tiêu Điểm Vòng Đỏ</span>
                         </button>
-                        <span id="reticle-size-text" style="font-size: 11px; color: #fca5a5; font-weight: 700; min-width: 36px; text-align: right;">90px</span>
                     </div>
 
-                    <!-- NÚT SOI CHI TIẾT VI MÔ (MICRO-FOCUS) -->
-                    <button id="btn-micro-focus" class="cyber-btn" onclick="performMicroFocusScan()" style="background: linear-gradient(135deg, #ef4444, #b91c1c); border: 1.5px solid #f87171; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4); display: inline-flex; align-items: center; gap: 6px;" title="Kính hiển vi ngữ nghĩa: Phóng đại và quét chi tiết vi mô trong vòng đỏ">
-                        <span style="display: inline-flex; align-items: center;">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-                        </span>
-                        <span>🔬 Soi Vi Mô</span>
-                    </button>
+                    <!-- BỘ CHỌN MỨC ĐỘ CHI TIẾT (GRANULARITY SELECTION) -->
+                    <div class="segmented-switch" id="granularity-toggle">
+                        <button type="button" class="seg-btn active" id="granularity-basic-btn" onclick="setGranularityMode('basic')" title="Chế độ Tổng quan: Chỉ nhận diện các vật thể chính nguyên khối (Xe máy, Balo, Mèo, Quả...)">
+                            <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="2" y1="12" x2="22" y2="12"/>
+                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                            </svg>
+                            <span>Tổng Quan</span>
+                        </button>
+                        <button type="button" class="seg-btn" id="granularity-deep-btn" onclick="setGranularityMode('deep')" title="Chế độ Chi tiết: Phân rã vật thể thành các linh kiện, bộ phận con (Bánh xe, Quai đeo, Cuống quả...)">
+                            <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                                <polyline points="2 17 12 22 22 17"/>
+                                <polyline points="2 12 12 17 22 12"/>
+                            </svg>
+                            <span>Chi Tiết</span>
+                        </button>
+                    </div>
+
+                    <!-- THANH THU PHÓNG VÒNG ĐỎ (Hiện khi ở chế độ Tiêu điểm) -->
+                    <div id="reticle-zoom-dock" style="display: none; align-items: center; gap: 6px; background: rgba(2, 6, 23, 0.85); border: 1.5px solid rgba(239, 68, 68, 0.4); border-radius: 8px; padding: 4px 8px;">
+                        <span style="font-size: 11px; color: #f87171; font-weight: 700;">Cỡ vòng:</span>
+                        <input type="range" id="reticle-size-slider" min="35" max="220" value="90" oninput="setReticleDiameter(this.value)" style="width: 70px; accent-color: #ef4444; cursor: pointer;">
+                        <span id="reticle-size-text" style="font-size: 11px; color: #fca5a5; font-weight: 700; min-width: 34px;">90px</span>
+                    </div>
                 </div>
 
-                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                    <!-- BỘ LỌC MIỀN THỰC THỂ TOÀN CẢNH (OMNI-DOMAIN FILTER) -->
-                    <div class="omni-domain-bar" id="omni-domain-bar">
-                        <button type="button" class="domain-btn active" id="domain-btn-all" onclick="setOmniDomain('all')" title="Nhận diện vạn vật mọi miền">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                            <span>Toàn Cảnh</span>
-                        </button>
-                        <button type="button" class="domain-btn" id="domain-btn-objects" onclick="setOmniDomain('objects')" title="Đồ vật, nội thất, thiết bị">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-                            <span>Đồ Vật</span>
-                        </button>
-                        <button type="button" class="domain-btn" id="domain-btn-creatures" onclick="setOmniDomain('creatures')" title="Động vật, thực vật, con người">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13a5 5 0 0 0 5-5c0-3-2-5-5-5s-5 2-5 5a5 5 0 0 0 5 5Z"/></svg>
-                            <span>Sinh Vật</span>
-                        </button>
-                        <button type="button" class="domain-btn" id="domain-btn-scenes" onclick="setOmniDomain('scenes')" title="Khung cảnh, phòng học, đường phố">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4"/></svg>
-                            <span>Khung Cảnh</span>
-                        </button>
-                        <button type="button" class="domain-btn" id="domain-btn-environment" onclick="setOmniDomain('environment')" title="Môi trường, thời tiết, ánh sáng">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/></svg>
-                            <span>Môi Trường</span>
-                        </button>
-                    </div>
-
-                    <!-- ĐỘ SÂU / MỨC ĐỘ NHẬN BIẾT -->
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                        <span style="font-size: 12px; color: #c084fc; font-weight: 700;">Độ sâu:</span>
-                        <select id="granularity-select" class="cyber-mini-select" style="padding: 7px 10px; font-size: 12.5px; border-color: #a855f7;" title="Chọn mức độ chi tiết nhận diện">
-                            <option value="all">Toàn diện (Mọi chi tiết)</option>
-                            <option value="macro">Cơ bản (Chỉ thực thể chính)</option>
-                            <option value="functional">Trung cấp (Bộ phận chức năng)</option>
-                            <option value="micro">Chuyên sâu (Chi tiết vi mô)</option>
-                        </select>
-                    </div>
-
-                    <!-- VẬT THỂ MỤC TIÊU -->
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                        <span style="font-size: 12px; color: #67e8f9; font-weight: 700;">Danh mục:</span>
-                        <select id="category-select" class="cyber-mini-select" style="padding: 7px 10px; font-size: 12.5px;">
-                            <option value="">Tự động quét theo miền đã chọn</option>
-                            {% for cat_key, cat_data in taxonomy.items() %}
-                            <option value="{{ cat_key }}">{{ cat_data.vn_name }} ({{ cat_key.capitalize() }})</option>
-                            {% endfor %}
-                        </select>
-                    </div>
+                <!-- CỤM PHẢI: NÚT QUÉT HÀNH ĐỘNG LỚN -->
+                <div class="button-group">
+                    <button id="btn-scan-frame" class="cyber-btn cyber-btn-success" onclick="captureAndScan()" disabled style="font-size: 13.5px; padding: 9px 20px;">
+                        <svg class="svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polygon points="10 8 16 12 10 16 10 8"/>
+                        </svg>
+                        <span id="scan-frame-text">Bắt Đầu Quét Ảnh</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- HÀNG 2: THIẾT LẬP THÔNG SỐ & MẪU THỬ NHANH -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(103, 232, 249, 0.2); flex-wrap: wrap; gap: 12px;">
-                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <span style="font-size: 12px; color: #94a3b8; font-weight: 600;">Ảnh mẫu thử:</span>
-                    <button type="button" class="preset-btn" onclick="loadSamplePreset('backpack')">
-                        <span style="display: inline-flex; align-items: center; gap: 4px;">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10z"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5"/></svg>
-                            <span>Balo & Khóa Kéo</span>
-                        </span>
-                    </button>
-                    <button type="button" class="preset-btn" onclick="loadSamplePreset('laptop')">
-                        <span style="display: inline-flex; align-items: center; gap: 4px;">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
-                            <span>Laptop & Bàn Phím</span>
-                        </span>
-                    </button>
-                    <button type="button" class="preset-btn" onclick="loadSamplePreset('shirt')">
-                        <span style="display: inline-flex; align-items: center; gap: 4px;">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.5a2 2 0 0 0 2 1.67L7 10.5V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.5l2.14.36a2 2 0 0 0 2-1.67l.58-3.5a2 2 0 0 0-1.34-2.23z"/></svg>
-                            <span>Áo & Cúc/Cổ Áo</span>
-                        </span>
-                    </button>
-                    <button type="button" class="action-pill-btn" onclick="resetArena()" style="margin-left: 6px; display: inline-flex; align-items: center; gap: 4px;">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
+            <!-- HÀNG 2: THIẾT LẬP THÔNG SỐ TINH GỌN (GIỚI HẠN & ĐỘ NHẠY & GỢI Ý TỪ KHÓA) -->
+            <div class="control-row" style="padding-top: 8px; border-top: 1px dashed rgba(56, 189, 248, 0.2);">
+                <div class="button-group">
+                    <button type="button" class="cyber-btn" onclick="resetArena()" style="padding: 5px 12px; font-size: 11.5px;">
+                        <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                            <path d="M3 3v5h5"/>
+                            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                            <path d="M16 21h5v-5"/>
+                        </svg>
                         <span>Làm Mới</span>
                     </button>
-                </div>
 
-                <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
-                    <!-- GIỚI HẠN SỐ LƯỢNG VẬT THỂ (3 - 20) -->
-                    <div style="font-size: 12px; color: #94a3b8; display: flex; align-items: center; gap: 6px;">
-                        <span>Giới hạn:</span>
-                        <input type="range" id="max-objects-slider" min="3" max="20" step="1" value="10" style="accent-color: #a855f7; cursor: pointer; width: 85px;" oninput="document.getElementById('max-objects-val').innerText = this.value">
-                        <span id="max-objects-val" style="font-family: var(--text-mono); color: #c084fc; font-weight: 700;">10</span>
+                    <!-- Ô GỢI Ý TỪ KHÓA TỰ CHỦ (PROMPT HINT) -->
+                    <div style="display: flex; align-items: center; gap: 6px; background: rgba(2, 6, 23, 0.85); border: 1.5px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 4px 10px;" title="Gõ từ khóa tiếng Anh/tiếng Việt nếu muốn AI ưu tiên tìm kiếm chính xác vật thể đó (vd: mushroom, enoki, egg, phone...)">
+                        <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--neon-cyan)" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input type="text" id="target-query-hint" placeholder="Gợi ý vật thể (vd: mushroom, egg, phone...)" style="background: transparent; border: none; color: #fff; font-size: 12px; outline: none; width: 200px;" onkeydown="if(event.key==='Enter') captureAndScan()">
+                        <button type="button" onclick="document.getElementById('target-query-hint').value=''; captureAndScan();" style="background: transparent; border: none; color: #64748b; cursor: pointer; padding: 0;" title="Xóa gợi ý">
+                            <svg class="svg-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
                     </div>
 
-                    <!-- ĐỘ NHẠY THRESHOLD -->
+                    <span id="scan-mode-hint" style="font-size: 12px; color: #94a3b8; font-style: italic;">
+                        Quét toàn bộ khung hình ảnh / camera
+                    </span>
+                </div>
+
+                <div class="button-group" style="gap: 16px;">
+                    <!-- GIỚI HẠN VẬT THỂ -->
                     <div style="font-size: 12px; color: #94a3b8; display: flex; align-items: center; gap: 6px;">
-                        <span>Độ nhạy:</span>
-                        <input type="range" id="threshold-slider" min="0.06" max="0.25" step="0.02" value="0.10" style="accent-color: var(--neon-cyan); cursor: pointer; width: 80px;" oninput="document.getElementById('threshold-val').innerText = this.value">
+                        <span style="font-weight: 600;">Giới hạn:</span>
+                        <div class="cyber-tooltip-wrap">
+                            <span class="cyber-tooltip-trigger">?</span>
+                            <div class="cyber-tooltip-content">
+                                <b>Giới hạn số lượng (Max Objects):</b><br>
+                                Số lượng vật thể tối đa hệ thống AI sẽ khoanh vùng trong khung hình (từ 3 đến 20 nhãn).
+                            </div>
+                        </div>
+                        <input type="range" id="max-objects-slider" min="3" max="20" step="1" value="10" style="accent-color: #38bdf8; cursor: pointer; width: 75px;" oninput="document.getElementById('max-objects-val').innerText = this.value">
+                        <span id="max-objects-val" style="font-family: var(--text-mono); color: var(--neon-cyan); font-weight: 700;">10</span>
+                    </div>
+
+                    <!-- ĐỘ NHẠY -->
+                    <div style="font-size: 12px; color: #94a3b8; display: flex; align-items: center; gap: 6px;">
+                        <span style="font-weight: 600;">Độ nhạy:</span>
+                        <div class="cyber-tooltip-wrap">
+                            <span class="cyber-tooltip-trigger">?</span>
+                            <div class="cyber-tooltip-content">
+                                <b>Ngưỡng tin cậy (Confidence Threshold):</b><br>
+                                Ngưỡng tối thiểu để chấp nhận kết quả (0.06 - 0.25). Đặt thấp để bắt thêm các chi tiết nhỏ; đặt cao để lọc bớt kết quả không chắc chắn.
+                            </div>
+                        </div>
+                        <input type="range" id="threshold-slider" min="0.06" max="0.25" step="0.02" value="0.10" style="accent-color: var(--neon-cyan); cursor: pointer; width: 75px;" oninput="document.getElementById('threshold-val').innerText = this.value">
                         <span id="threshold-val" style="font-family: var(--text-mono); color: var(--neon-cyan); font-weight: 700;">0.10</span>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- SENTENCE ASSEMBLY DECK (KHAY GHÉP CÂU & PHÂN TÍCH NGỮ PHÁP) -->
-        <div class="bento-card" id="sentence-assembly-deck" style="margin-top: 14px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="display: inline-flex; align-items: center; color: var(--neon-cyan);">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a2 2 0 0 1 2-2h1a2 2 0 1 0 4 0h1a2 2 0 0 1 2 2v1a2 2 0 1 0 0 4v1a2 2 0 0 1-2 2h-1a2 2 0 1 0-4 0H6a2 2 0 0 1-2-2v-1a2 2 0 1 0 0-4Z"/></svg>
-                    </span>
-                    <span style="font-weight: 700; color: #fff; font-size: 14px;">Khay Ghép Câu & Phân Tích Ngữ Pháp</span>
-                    <span id="badge-sentence-count" style="font-size: 11px; color: var(--neon-cyan); background: rgba(103, 232, 249, 0.15); padding: 2px 8px; border-radius: 8px; font-weight: 700;">0 từ trong khay</span>
-                </div>
+        <!-- BỐ CỤC SPLIT-VIEW CHÍNH: CỘT TRÁI (ẢNH) & CỘT PHẢI (BẢNG TỪ VỰNG) -->
+        <div class="vision-split-layout">
+            <!-- CỘT TRÁI: VIEWPORT KHUNG ẢNH KHOANH VÙNG -->
+            <div class="viewport-panel">
+                <div class="viewport-wrapper" id="viewport-wrapper" ondragover="handleViewportDragOver(event)" ondragleave="handleViewportDragLeave(event)" ondrop="handleViewportDrop(event)">
+                    <video id="webcam-video" autoplay playsinline muted></video>
+                    <video id="uploaded-video-player" playsinline controls style="display: none;"></video>
+                    <img id="uploaded-image-preview" style="display: none;" alt="Uploaded Preview">
+                    <canvas id="vision-canvas"></canvas>
+                    <div class="scan-laser" id="scan-laser"></div>
 
-                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                    <!-- MẪU CÂU THÔNG DỤNG THEO BỐI CẢNH TOÀN CẢNH -->
-                    <select id="sentence-template-select" class="cyber-mini-select" onchange="applySentenceTemplate(this.value)" style="font-size: 12px; padding: 6px 10px;">
-                        <option value="">Chọn mẫu câu theo bối cảnh...</option>
-                        <option value="scene_atmosphere">The atmosphere in this [scene] is remarkably [adj] (Bối cảnh không gian & không khí)</option>
-                        <option value="creature_object">A [creature] is resting near the [object] in the [scene] (Tương tác sinh vật & đồ vật)</option>
-                        <option value="weather_environment">Because it is [weather] today, the [environment] looks [adj] (Môi trường & thời tiết)</option>
-                        <option value="complex_relative">The [object] which is situated inside the [scene] is very [adj] (Mệnh đề quan hệ phức)</option>
-                        <option value="part_is_adj">The [part] of my [object] is broken (Đồ vật & bộ phận hỏng)</option>
-                        <option value="obj_has_part">This [object] has a [part] (Đồ vật sở hữu chi tiết)</option>
-                        <option value="i_need_obj">I use the [object] with the [part] (Hành động & công cụ)</option>
-                    </select>
-                    <button type="button" class="action-pill-btn btn-primary-pill" onclick="autoAssembleSentence()" title="Tự động ghép một câu mẫu hoàn chỉnh từ các từ có sẵn trong kho">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>
-                        <span>Ghép câu mẫu</span>
-                    </button>
-                </div>
-            </div>
+                    <!-- HUD THỐNG KÊ GÓC TRÊN TRÁI -->
+                    <div class="hud-metrics">
+                        <div class="hud-pill" id="fps-hud">
+                            <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                            <span>FPS: --</span>
+                        </div>
+                        <div class="hud-pill" id="latency-hud">
+                            <svg class="svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <span>Suy luận: -- ms</span>
+                        </div>
+                        <div class="hud-pill" id="status-hud">
+                            <span id="cam-status-dot" style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ef4444;"></span>
+                            <span>Camera: Tắt</span>
+                        </div>
+                    </div>
 
-            <!-- CÁC TỪ KẾT NỐI & TÍNH TỪ TOÀN CẢNH NHANH -->
-            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;">
-                <span style="font-size: 11px; color: #94a3b8; font-weight: 600;">Thêm nhanh:</span>
-                <button type="button" class="quick-word-chip" onclick="insertQuickWord('is')">is</button>
-                <button type="button" class="quick-word-chip" onclick="insertQuickWord('has')">has</button>
-                <button type="button" class="quick-word-chip" onclick="insertQuickWord('in')">in</button>
-                <button type="button" class="quick-word-chip" onclick="insertQuickWord('under')">under</button>
-                <button type="button" class="quick-word-chip" onclick="insertQuickWord('near')">near</button>
-                <button type="button" class="quick-word-chip" onclick="insertQuickWord('because')">because</button>
-                <button type="button" class="quick-word-chip" onclick="insertQuickWord('which')">which</button>
-                <button type="button" class="quick-word-chip" onclick="insertQuickWord('bright')">bright</button>
-                <button type="button" class="quick-word-chip" onclick="insertQuickWord('peaceful')">peaceful</button>
-                <button type="button" class="quick-word-chip" onclick="insertQuickWord('cozy')">cozy</button>
-                <button type="button" class="quick-word-chip" onclick="insertQuickWord('beautiful')">beautiful</button>
-                <button type="button" class="quick-word-chip" onclick="insertQuickWord('broken')">broken</button>
-                <button type="button" class="quick-word-chip" onclick="insertQuickWord('new')">new</button>
-                <button type="button" class="quick-word-chip" onclick="insertQuickWord('good')">good</button>
-                <button type="button" class="quick-word-chip" onclick="insertQuickWord('of')">of</button>
-                <button type="button" class="quick-word-chip" onclick="insertQuickWord('with')">with</button>
-            </div>
-
-            <!-- DROP ZONE: NƠI THẢ VÀ XẾP TỪ -->
-            <div class="assembly-drop-zone" id="assembly-drop-zone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)"></div>
-
-            <!-- CÁC NÚT ĐIỀU KHIỂN & CHẤM ĐIỂM -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; flex-wrap: wrap; gap: 10px;">
-                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                    <button class="cyber-btn cyber-btn-pink" id="btn-submit-sentence" onclick="submitSentence()" disabled style="display: inline-flex; align-items: center; gap: 6px;">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
-                        <span id="submit-btn-text">Chấm Điểm & Phân Tích Ngữ Pháp</span>
-                    </button>
-                    <button class="cyber-btn" style="background: rgba(51, 65, 85, 0.8); display: inline-flex; align-items: center; gap: 6px;" onclick="clearSentence()">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                        <span>Xóa Khay</span>
-                    </button>
-                </div>
-
-                <button class="cyber-btn" style="background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(103, 232, 249, 0.3); display: inline-flex; align-items: center; gap: 6px;" onclick="addCustomWordPrompt()">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                    <span>Thêm từ tự chọn</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- EVALUATION & FEEDBACK DECK (KẾT QUẢ ĐÁNH GIÁ NGỮ PHÁP) -->
-        <div class="feedback-deck" id="feedback-deck" style="display: none; margin-top: 14px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <span style="font-weight: 700; color: var(--neon-cyan); font-size: 15px; display: inline-flex; align-items: center; gap: 6px;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-                    <span>KẾT QUẢ ĐÁNH GIÁ NGỮ PHÁP (MASTER G)</span>
-                </span>
-                <span id="score-badge-deck" style="background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1.5px solid #4ade80; padding: 4px 12px; border-radius: 12px; font-weight: 800; font-size: 14px;">
-                    Điểm: 100/100
-                </span>
-            </div>
-
-            <div style="background: rgba(2, 6, 23, 0.7); padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; border: 1px solid rgba(103, 232, 249, 0.2);">
-                <div style="font-size: 12px; color: #94a3b8; margin-bottom: 4px;">Câu của bạn:</div>
-                <div id="deck-result-original" style="color: #fff; font-size: 14px; font-weight: 600;"></div>
-                <div style="font-size: 12px; color: #4ade80; margin-top: 8px; margin-bottom: 4px;">Câu chuẩn hóa đề xuất:</div>
-                <div id="deck-result-corrected" style="color: #4ade80; font-size: 14px; font-weight: 600;"></div>
-            </div>
-
-            <div style="background: rgba(30, 41, 59, 0.6); padding: 12px 16px; border-radius: 12px; border-left: 3px solid var(--neon-pink);">
-                <div style="font-size: 12px; color: var(--neon-pink); font-weight: 700; margin-bottom: 4px;">Lời nhận xét Sư phạm (Master G):</div>
-                <div id="deck-result-critique" style="color: #cbd5e1; font-size: 13px; line-height: 1.5; white-space: pre-line;"></div>
-            </div>
-
-            <div id="deck-result-exp" style="margin-top: 10px; color: #fbbf24; font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                <span>+50 EXP đã được cộng vào tài khoản của bạn!</span>
-            </div>
-        </div>
-
-        <!-- WORD POOL DECK (KHO TỪ VỰNG TƯƠNG TÁC SẴN SÀNG GHÉP CÂU) -->
-        <div class="bento-card" style="margin-top: 14px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-weight: 700; color: #fff; font-size: 14px; display: inline-flex; align-items: center; gap: 6px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--neon-cyan)" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-                        <span>Thẻ Từ Vựng Ghép Câu</span>
-                    </span>
-                    <span id="word-count-badge" style="font-size: 11px; color: var(--neon-cyan); background: rgba(103, 232, 249, 0.15); padding: 2px 8px; border-radius: 8px; font-weight: 700;">
-                        0 từ vựng
-                    </span>
-                    <span style="font-size: 11px; color: #94a3b8; font-style: italic;">(Chạm 1-touch vào thẻ từ để đưa vào khay ghép câu)</span>
-                </div>
-
-                <div style="display: flex; gap: 6px; align-items: center;">
-                    <button type="button" class="action-pill-btn btn-danger-pill" id="btn-clear-pool" onclick="clearScannedWordPool()" style="display: inline-flex; align-items: center; gap: 5px;">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                        <span>Xóa kho từ</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- THANH BỘ LỌC TỪ VỰNG -->
-            <div class="pool-filter-bar">
-                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 6px;">
-                    <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-                        <span style="font-size: 11px; color: #94a3b8; font-weight: 600;">Lọc từ:</span>
-                        <button type="button" class="pool-filter-tab active" id="filter-all-btn" onclick="setWordFilter('all')" style="display: inline-flex; align-items: center; gap: 4px;">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                            <span>Tất cả</span>
-                        </button>
-                        <button type="button" class="pool-filter-tab" id="filter-objects-btn" onclick="setWordFilter('objects')" style="display: inline-flex; align-items: center; gap: 4px;">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-                            <span>Đồ vật</span>
-                        </button>
-                        <button type="button" class="pool-filter-tab" id="filter-creatures-btn" onclick="setWordFilter('creatures')" style="display: inline-flex; align-items: center; gap: 4px;">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13a5 5 0 0 0 5-5c0-3-2-5-5-5s-5 2-5 5a5 5 0 0 0 5 5Z"/></svg>
-                            <span>Sinh vật</span>
-                        </button>
-                        <button type="button" class="pool-filter-tab" id="filter-scenes-btn" onclick="setWordFilter('scenes')" style="display: inline-flex; align-items: center; gap: 4px;">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4"/></svg>
-                            <span>Khung cảnh</span>
-                        </button>
-                        <button type="button" class="pool-filter-tab" id="filter-environment-btn" onclick="setWordFilter('environment')" style="display: inline-flex; align-items: center; gap: 4px;">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
-                            <span>Môi trường</span>
+                    <!-- NÚT PHÓNG TO TOÀN MÀN HÌNH GÓC TRÊN PHẢI -->
+                    <div style="position: absolute; top: 12px; right: 12px; z-index: 25;">
+                        <button type="button" class="cyber-btn" onclick="toggleFullscreenViewport()" title="Phóng to toàn màn hình" style="padding: 5px 8px;">
+                            <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="15 3 21 3 21 9"/>
+                                <polyline points="9 21 3 21 3 15"/>
+                                <polyline points="21 15 21 21 15 21"/>
+                                <polyline points="3 9 3 3 9 3"/>
+                            </svg>
                         </button>
                     </div>
 
-                    <div id="object-category-filter-wrapper" style="display: flex; align-items: center; gap: 6px;">
-                        <span style="font-size: 11px; color: #94a3b8;">Vật thể:</span>
-                        <select id="pool-object-select" onchange="filterBySpecificObject(this.value)" class="cyber-mini-select">
-                            <option value="all">Mọi vật thể</option>
-                        </select>
+                    <!-- VÒNG ĐỎ SOI TIÊU ĐIỂM -->
+                    <div id="target-reticle" class="target-reticle" style="left: 50%; top: 45%; display: none;" title="Kéo để ngắm vật thể. Kéo góc hoặc cuộn chuột để chỉnh kích cỡ">
+                        <div id="reticle-resize-handle" class="reticle-resize-handle" title="Kéo để chỉnh kích cỡ">
+                            <svg class="svg-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="15 3 21 3 21 9"/>
+                                <line x1="14" y1="10" x2="21" y2="3"/>
+                                <polyline points="9 21 3 21 3 15"/>
+                                <line x1="10" y1="14" x2="3" y2="21"/>
+                            </svg>
+                        </div>
                     </div>
                 </div>
 
-                <!-- BỘ LỌC THEO CẤP ĐỘ CEFR -->
-                <div style="display: flex; gap: 6px; align-items: center; margin-top: 6px; width: 100%; border-top: 1px dashed rgba(103, 232, 249, 0.15); padding-top: 6px; flex-wrap: wrap;">
-                    <span style="font-size: 11px; color: #a855f7; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                        <span>Cấp độ:</span>
-                    </span>
-                    <button type="button" class="pool-filter-tab active" id="level-all-btn" onclick="setWordLevelFilter('all')" style="display: inline-flex; align-items: center; gap: 4px;">
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        <span>Mọi Cấp Độ</span>
-                    </button>
-                    <button type="button" class="pool-filter-tab" id="level-basic-btn" onclick="setWordLevelFilter('basic')" style="display: inline-flex; align-items: center; gap: 4px;">
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13a5 5 0 0 0 5-5c0-3-2-5-5-5s-5 2-5 5a5 5 0 0 0 5 5Z"/></svg>
-                        <span>Cơ Bản (A1 - A2)</span>
-                    </button>
-                    <button type="button" class="pool-filter-tab" id="level-advanced-btn" onclick="setWordLevelFilter('advanced')" style="display: inline-flex; align-items: center; gap: 4px;">
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
-                        <span>Chuyên Sâu (B1 - C1)</span>
-                    </button>
+                <!-- BỐI CẢNH & MÔ TẢ NGẮN GỌN VỀ BỨC ẢNH VÀ VẬT THỂ (AI VISUAL NARRATIVE) -->
+                <div class="scene-caption-card" id="scene-caption-card">
+                    <div class="scene-caption-header">
+                        <div class="scene-caption-title">
+                            <svg class="svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                            </svg>
+                            <span>MÔ TẢ BỨC ẢNH & CHI TIẾT VẬT THỂ (AI VISUAL NARRATIVE)</span>
+                        </div>
+                        <button type="button" class="btn-action-icon" id="btn-narrative-tts" onclick="speakSceneCaption()" title="Nghe phát âm toàn bộ câu mô tả tiếng Anh bằng giọng bản xứ">
+                            <svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="scene-caption-en" class="scene-caption-text-en">
+                        Sẵn sàng phân tích ảnh. Hãy bật Camera hoặc bấm Tải Ảnh để sinh mô tả trực quan và khoanh vùng vật thể...
+                    </div>
+                    <div id="scene-caption-vn" class="scene-caption-text-vn"></div>
+                    <div id="scene-caption-chips" class="scene-chips-wrap"></div>
                 </div>
             </div>
 
-            <!-- CONTAINER KHO TỪ VỰNG GHÉP CÂU -->
-            <div class="word-pool-container" id="word-pool">
-                <div style="color: #64748b; font-style: italic; font-size: 13px; margin: auto;">
-                    Kho từ đang trống. Bật camera, quét ảnh hoặc kéo vòng đỏ ngắm vật thể để nạp từ vựng!
+            <!-- CỘT PHẢI: BẢNG TỪ VỰNG & VẬT THỂ TRONG ẢNH -->
+            <div class="lexicon-panel">
+                <div class="lexicon-header">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <svg class="svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--neon-cyan)" stroke-width="2">
+                            <line x1="8" y1="6" x2="21" y2="6"/>
+                            <line x1="8" y1="12" x2="21" y2="12"/>
+                            <line x1="8" y1="18" x2="21" y2="18"/>
+                            <line x1="3" y1="6" x2="3.01" y2="6"/>
+                            <line x1="3" y1="12" x2="3.01" y2="12"/>
+                            <line x1="3" y1="18" x2="3.01" y2="18"/>
+                        </svg>
+                        <span style="font-weight: 800; color: #fff; font-size: 14px;">BẢNG TỪ VỰNG & VẬT THỂ</span>
+                    </div>
+                    <span id="detected-count-pill" class="ws-tab-badge">0 vật thể</span>
+                </div>
+
+                <!-- THANH TÌM KIẾM TRONG BẢNG -->
+                <div class="lexicon-search-bar">
+                    <span class="search-icon-pos">
+                        <svg class="svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                    </span>
+                    <input type="text" id="lexicon-filter-input" class="lexicon-search-input" placeholder="Tìm nhanh trong các từ đã phát hiện..." oninput="filterLexiconTable(this.value)">
+                </div>
+
+                <!-- BẢNG CUỘN TỪ VỰNG TƯƠNG TÁC 2 CHIỀU -->
+                <div class="lexicon-table-container">
+                    <table class="lexicon-table" id="lexicon-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 44px; text-align: center;">#</th>
+                                <th>Từ Vựng / Phát Âm</th>
+                                <th>Nghĩa Tiếng Việt</th>
+                                <th style="width: 75px;">Tin cậy</th>
+                                <th style="width: 75px; text-align: center;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lexicon-tbody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: #64748b; padding: 32px 14px; font-style: italic;">
+                                    Chưa có vật thể nào được quét.<br>Hãy bấm <b>[Bắt Đầu Quét Ảnh]</b> để hệ thống khoanh vùng và sinh từ vựng trực quan.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- HƯỚNG DẪN TƯƠNG TÁC -->
+                <div style="font-size: 11.5px; color: #64748b; font-style: italic; display: flex; align-items: center; gap: 6px;">
+                    <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="16" x2="12" y2="12"/>
+                        <line x1="12" y1="8" x2="12.01" y2="8"/>
+                    </svg>
+                    <span>Rê chuột vào hàng để làm nổi bật hộp trên ảnh, hoặc bấm hộp trên ảnh để xem từ vựng tương ứng.</span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- ========================================================================================= -->
-    <!-- GIAO DIỆN 3: KHO TỪ VỰNG THỊ GIÁC & ÔN TẬP SRS (VOCABULARY VAULT & SPACED REPETITION)       -->
-    <!-- ========================================================================================= -->
-    <div class="arena-workspace-panel" id="workspace-vault">
-        <div class="bento-card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+    <!-- WORKSPACE 2: KHO TỪ VỰNG THỊ GIÁC & LỘ TRÌNH SRS -->
+    <div id="workspace-vault" style="display: none;">
+        <div class="vision-hero-card" style="margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                 <div>
-                    <h2 style="color: var(--neon-cyan); font-size: 17px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-                        <span>KHO TỪ VỰNG THỊ GIÁC & LỘ TRÌNH ÔN TẬP SRS</span>
+                    <h2 style="margin: 0; font-size: 16px; font-weight: 800; color: #fff;">
+                        KHO TỪ VỰNG THỊ GIÁC ĐÃ LƯU & LỘ TRÌNH GHI NHỚ SRS
                     </h2>
-                    <p style="color: #94a3b8; font-size: 12.5px; margin: 4px 0 0 0;">
-                        Quản lý toàn bộ từ vựng quét được, lọc theo cấp độ CEFR A1-C1 và tích hợp thuật toán ghi nhớ ngắt quãng Ebbinghaus.
+                    <p style="margin: 3px 0 0; font-size: 12px; color: #94a3b8;">
+                        Ứng dụng đường cong quên lãng Ebbinghaus để tự động phân phối thời gian ôn tập tối ưu.
                     </p>
                 </div>
-
                 <div style="display: flex; gap: 8px;">
-                    <button type="button" class="cyber-btn" onclick="switchWorkspace('scanner')" style="padding: 8px 14px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/></svg>
-                        <span>Quét Thêm Từ Mới</span>
+                    <button type="button" class="cyber-btn" onclick="loadUserVaultVocabularies()">
+                        <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"/>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                        </svg>
+                        <span>Tải Lại Kho</span>
                     </button>
-                    <button type="button" class="cyber-btn cyber-btn-pink" onclick="focusArSentenceDock()" style="padding: 8px 14px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19.439 7.85c0-1.57.802-2.54 1.561-3.34V4.5a2 2 0 0 0-2-2h-3.5a2.5 2.5 0 0 1-5 0H7a2 2 0 0 0-2 2v.01c.759.8 1.561 1.77 1.561 3.34 0 1.58-.802 2.55-1.561 3.35V11.2a2 2 0 0 0 2 2h3.5a2.5 2.5 0 0 1 5 0H19a2 2 0 0 0 2-2v-.01c-.759-.8-1.561-1.77-1.561-3.34Z"/><circle cx="12" cy="12" r="2"/></svg>
-                        <span>Ghép Câu Trong Camera</span>
-                    </button>
+                    <a href="/test" class="cyber-btn cyber-btn-primary">
+                        <span>Luyện Thi SRS</span>
+                        <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </a>
                 </div>
             </div>
+        </div>
 
-            <!-- THẺ THỐNG KÊ KHO TỪ -->
-            <div class="vault-stats-grid">
-                <div class="vault-stat-card">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--neon-cyan)" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-                    <div>
-                        <div style="font-size: 11px; color: #94a3b8;">Tổng từ đã phát hiện</div>
-                        <div id="vault-stat-total" style="font-size: 18px; font-weight: 800; color: #fff;">0 từ</div>
-                    </div>
-                </div>
-
-                <div class="vault-stat-card">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13a5 5 0 0 0 5-5c0-3-2-5-5-5s-5 2-5 5a5 5 0 0 0 5 5Z"/></svg>
-                    <div>
-                        <div style="font-size: 11px; color: #67e8f9;">Cơ bản (A1 - A2)</div>
-                        <div id="vault-stat-basic" style="font-size: 18px; font-weight: 800; color: #67e8f9;">0 từ</div>
-                    </div>
-                </div>
-
-                <div class="vault-stat-card">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
-                    <div>
-                        <div style="font-size: 11px; color: #c084fc;">Chuyên sâu (B1 - C1)</div>
-                        <div id="vault-stat-advanced" style="font-size: 18px; font-weight: 800; color: #c084fc;">0 từ</div>
-                    </div>
-                </div>
-
-                <div class="vault-stat-card">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/><path d="M9.5 9a3 3 0 0 1 5.8 1.2c-.3 1.2-.8 1.8-1.8 2.4"/></svg>
-                    <div>
-                        <div style="font-size: 11px; color: #4ade80;">Đã lưu vào SRS (+RP)</div>
-                        <div id="vault-stat-learned" style="font-size: 18px; font-weight: 800; color: #4ade80;">0 từ</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- THANH TÌM KIẾM & BỘ LỌC KHO TỪ VỰNG -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; background: rgba(15, 23, 42, 0.6); padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(103, 232, 249, 0.2);">
-                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; min-width: 260px;">
-                    <div style="position: relative; flex: 1; min-width: 200px; display: flex; align-items: center;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" style="position: absolute; left: 10px;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                        <input type="text" id="vault-search-input" placeholder="Tìm kiếm từ vựng (Anh hoặc Việt)..." oninput="renderVaultCards()" style="width: 100%; background: rgba(2, 6, 23, 0.8); border: 1px solid rgba(103, 232, 249, 0.3); border-radius: 8px; padding: 7px 12px 7px 32px; color: #fff; font-size: 12.5px; outline: none;">
-                    </div>
-                    <select id="vault-filter-tier" onchange="renderVaultCards()" class="cyber-mini-select" style="padding: 7px 10px; font-size: 12.5px;">
-                        <option value="all">Mọi cấp độ (A1 - C1)</option>
-                        <option value="basic">Cơ bản (A1 - A2)</option>
-                        <option value="advanced">Chuyên sâu (B1 - C1)</option>
-                        <option value="objects">Miền: Đồ vật (Objects)</option>
-                        <option value="creatures">Miền: Sinh vật (Creatures)</option>
-                        <option value="scenes">Miền: Khung cảnh (Scenes)</option>
-                        <option value="environment">Miền: Môi trường (Environment)</option>
-                        <option value="learned">Đã lưu ôn tập SRS</option>
-                    </select>
-                </div>
-
-                <div style="display: flex; gap: 8px; align-items: center;">
-                    <button type="button" class="action-pill-btn btn-danger-pill" onclick="clearScannedWordPool()" style="padding: 6px 12px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 5px;">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                        <span>Làm sạch kho</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- LƯỚI CARD TỪ VỰNG HỌC THUẬT -->
-            <div id="vault-cards-container" class="vault-card-grid">
-                <div style="color: #64748b; font-style: italic; font-size: 13px; grid-column: 1 / -1; padding: 30px; text-align: center;">
-                    Kho từ vựng chưa có dữ liệu. Hãy chuyển sang Tab "1. Khung Nhìn Thị Giác" để quét đồ vật!
-                </div>
+        <div id="vault-word-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px;">
+            <div style="color: #64748b; font-style: italic; text-align: center; grid-column: 1/-1; padding: 40px;">
+                Đang nạp kho từ vựng thị giác...
             </div>
         </div>
     </div>
 </div>
 
-<!-- MEDIAPIPE HANDS SCRIPTS -->
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+<!-- MODAL HIỆU CHỈNH NHÃN TỪ VỰNG (ACTIVE LEARNING) -->
+<div id="modal-correct-label" style="display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(12px); z-index: 9999; justify-content: center; align-items: center; padding: 20px;">
+    <div style="background: rgba(15, 23, 42, 0.96); border: 2px solid var(--neon-cyan); border-radius: 18px; max-width: 480px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.8); padding: 24px; position: relative;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px;">
+            <div>
+                <h3 style="margin: 0; font-size: 16px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px;">
+                    <svg class="svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--neon-cyan)" stroke-width="2">
+                        <path d="M12 20h9"/>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                    </svg>
+                    <span>HIỆU CHỈNH NHÃN TỪ VỰNG AI</span>
+                </h3>
+                <p style="margin: 4px 0 0; font-size: 11.5px; color: #94a3b8;">
+                    Sửa nhãn để AI ghi nhớ vào bộ nhớ Few-Shot (Ưu tiên 100% trong các lần quét sau)!
+                </p>
+            </div>
+            <button type="button" onclick="closeCorrectLabelModal()" style="background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 4px;" title="Đóng">
+                <svg class="svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <form id="form-correct-label" onsubmit="submitLabelCorrection(event)" style="display: flex; flex-direction: column; gap: 12px;">
+            <!-- PREVIEW VẬT THỂ CROP & NHÃN BAN ĐẦU -->
+            <div style="display: flex; gap: 12px; align-items: center; background: rgba(2, 6, 23, 0.7); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 12px; padding: 10px;">
+                <canvas id="crop-preview-canvas" width="80" height="80" style="border-radius: 8px; border: 1.5px solid rgba(56, 189, 248, 0.4); background: #000; object-fit: contain; flex-shrink: 0;"></canvas>
+                <div style="display: flex; flex-direction: column; gap: 3px; overflow: hidden; width: 100%;">
+                    <label style="font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Nhãn AI hiện tại / Nhận diện nhầm:</label>
+                    <input type="text" id="correct-previous-label" readonly style="width: 100%; background: rgba(2, 6, 23, 0.6); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 6px; padding: 6px 10px; color: #f87171; font-weight: 800; font-size: 13px;">
+                </div>
+            </div>
+
+            <div>
+                <label style="font-size: 12px; color: #38bdf8; font-weight: 700; display: block; margin-bottom: 4px;">Từ tiếng Anh đúng: *</label>
+                <input type="text" id="correct-target-word" required placeholder="Ví dụ: grapes, motorcycle, backpack..." style="width: 100%; background: rgba(2, 6, 23, 0.9); border: 1.5px solid var(--neon-cyan); border-radius: 8px; padding: 8px 12px; color: #fff; font-weight: 700; font-size: 13.5px; outline: none;">
+            </div>
+
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                    <label style="font-size: 11.5px; color: #38bdf8; font-weight: 700; margin: 0;">Phiên âm tiếng Anh (IPA):</label>
+                    <span id="correct-ipa-status" style="font-size: 10.5px; color: #4ade80; font-style: italic;">Tự động quét IPA</span>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <input type="text" id="correct-ipa" placeholder="Tự động sinh IPA (ví dụ: /ˈdʊəriən/)" style="flex: 1; background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 8px; padding: 7px 11px; color: #fef08a; font-family: monospace; font-weight: 700; font-size: 13px; outline: none;">
+                    <button type="button" id="btn-speak-ipa" onclick="speakTargetCorrectionWord()" style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 8px; padding: 6px 10px; color: #38bdf8; cursor: pointer; display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700;" title="Phát âm từ vựng này">
+                        <svg class="svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                        <span>Nghe</span>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <label style="font-size: 11.5px; color: #fef08a; font-weight: 600; display: block; margin-bottom: 4px;">Bản dịch tiếng Việt:</label>
+                <input type="text" id="correct-meaning" placeholder="Ví dụ: Chùm nho tươi, Xe máy..." style="width: 100%; background: rgba(2, 6, 23, 0.8); border: 1px solid rgba(254, 240, 138, 0.3); border-radius: 8px; padding: 7px 10px; color: #fef08a; font-size: 12.5px; outline: none;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                    <label style="font-size: 11px; color: #94a3b8; font-weight: 600; display: block; margin-bottom: 4px;">Cấp độ CEFR:</label>
+                    <select id="correct-cefr" style="width: 100%; padding: 7px; font-size: 12px; background: rgba(2, 6, 23, 0.9); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; color: #fff;">
+                        <option value="A1">A1 - Sơ cấp</option>
+                        <option value="A2" selected>A2 - Cơ bản</option>
+                        <option value="B1">B1 - Trung cấp</option>
+                        <option value="B2">B2 - Nâng cao</option>
+                        <option value="C1">C1 - Thành thạo</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size: 11px; color: #94a3b8; font-weight: 600; display: block; margin-bottom: 4px;">Miền thực thể:</label>
+                    <select id="correct-domain" style="width: 100%; padding: 7px; font-size: 12px; background: rgba(2, 6, 23, 0.9); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; color: #fff;">
+                        <option value="objects" selected>Đồ vật / Thiết bị</option>
+                        <option value="creatures">Sinh vật / Nông sản</option>
+                        <option value="scenes">Khung cảnh</option>
+                        <option value="environment">Môi trường</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
+                <button type="button" onclick="closeCorrectLabelModal()" class="cyber-btn" style="padding: 7px 14px; font-size: 12px;">Hủy</button>
+                <button type="submit" id="btn-save-correction" class="cyber-btn cyber-btn-primary" style="padding: 7px 18px; font-size: 12px;">
+                    <span>Ghi Nhớ AI (100% Ưu Tiên)</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 
 <!-- VISION ARENA CORE SCRIPT -->
-<script src="{{ url_for('static', filename='js/vision_arena.js') }}?v=20261013_v15_clean_connectors"></script>
+<script src="{{ url_for('static', filename='js/vision_arena.js') }}?v=20261016_split_view_clean"></script>
 {% endblock %}

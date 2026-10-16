@@ -1,9 +1,9 @@
 {
   "metadata": {
     "title": "TAP 2026 Dynamic Taxonomy Forest & Micro-Inspection Knowledge Base",
-    "version": "2.0-micro-forest",
-    "total_words": 5830,
-    "macro_count": 9,
+    "version": "2.5-universal-forest",
+    "total_words": 5941,
+    "macro_count": 10,
     "supports_micro_zoom": true
   },
   "macro_trees": {
@@ -1081,6 +1081,250 @@
           "meaning": "thiết kế khí động học",
           "cefr": "B2",
           "ipa": "/ˌeə.rəʊ.daɪˈnæm.ɪk/"
+        }
+      ]
+    },
+    "grapes": {
+      "name": "grapes",
+      "vn_name": "chùm nho tươi",
+      "domain": "creatures",
+      "cefr": "A2",
+      "ipa": "/ɡreɪps/",
+      "micro_anatomy": [
+        {
+          "word": "stem",
+          "meaning": "cuống chùm nho",
+          "cefr": "B1",
+          "ipa": "/stem/"
+        },
+        {
+          "word": "berry",
+          "meaning": "quả nho mọng nước",
+          "cefr": "A2",
+          "ipa": "/ˈber.i/"
+        },
+        {
+          "word": "skin",
+          "meaning": "vỏ quả nho mỏng",
+          "cefr": "A2",
+          "ipa": "/skɪn/"
+        },
+        {
+          "word": "pulp",
+          "meaning": "thịt quả nho ngọt ngào",
+          "cefr": "B2",
+          "ipa": "/pʌlp/"
+        },
+        {
+          "word": "seed",
+          "meaning": "hạt quả nho nhỏ",
+          "cefr": "A2",
+          "ipa": "/siːd/"
+        },
+        {
+          "word": "vine",
+          "meaning": "cành giàn nho uốn lượn",
+          "cefr": "B1",
+          "ipa": "/vaɪn/"
+        },
+        {
+          "word": "leaf",
+          "meaning": "lá nho xanh tươi",
+          "cefr": "A1",
+          "ipa": "/liːf/"
+        },
+        {
+          "word": "leaf vein",
+          "meaning": "gân lá nho tỏa đều",
+          "cefr": "B2",
+          "ipa": "/liːf veɪn/"
+        },
+        {
+          "word": "tendril",
+          "meaning": "tua cuốn ngọn cây nho",
+          "cefr": "C1",
+          "ipa": "/ˈten.drəl/"
+        },
+        {
+          "word": "bloom",
+          "meaning": "lớp phấn trắng mờ tự nhiên",
+          "cefr": "C1",
+          "ipa": "/bluːm/"
+        }
+      ],
+      "expressions_behaviors": [
+        {
+          "word": "ripening",
+          "meaning": "đang trong độ chín mọng",
+          "cefr": "B2",
+          "ipa": "/ˈraɪ.pən.ɪŋ/"
+        },
+        {
+          "word": "glistening",
+          "meaning": "lấp lánh óng ánh dưới ánh nắng",
+          "cefr": "B2",
+          "ipa": "/ˈɡlɪs.ən.ɪŋ/"
+        }
+      ],
+      "textures_materials": [
+        {
+          "word": "juicy",
+          "meaning": "mọng nước thanh mát",
+          "cefr": "B1",
+          "ipa": "/ˈdʒuː.si/"
+        },
+        {
+          "word": "plump",
+          "meaning": "căng tròn mũm mĩm",
+          "cefr": "B2",
+          "ipa": "/plʌmp/"
+        },
+        {
+          "word": "translucent",
+          "meaning": "bán trong suốt mờ ảo",
+          "cefr": "C1",
+          "ipa": "/trænzˈluː.sənt/"
+        }
+      ]
+    },
+    "durian": {
+      "name": "durian",
+      "vn_name": "quả sầu riêng",
+      "domain": "creatures",
+      "cefr": "B1",
+      "ipa": "/ˈdʊəriən/",
+      "micro_anatomy": [
+        {
+          "word": "thorn",
+          "meaning": "gai nhọn sắc",
+          "cefr": "B2",
+          "ipa": "/θɔːrn/"
+        },
+        {
+          "word": "spike",
+          "meaning": "gai nhọn cứng",
+          "cefr": "B2",
+          "ipa": "/spaɪk/"
+        },
+        {
+          "word": "flesh",
+          "meaning": "thịt cơm sầu riêng",
+          "cefr": "B1",
+          "ipa": "/flɛʃ/"
+        },
+        {
+          "word": "pulp",
+          "meaning": "múi sầu riêng vàng",
+          "cefr": "B1",
+          "ipa": "/pʌlp/"
+        },
+        {
+          "word": "rind",
+          "meaning": "lớp vỏ cứng dày",
+          "cefr": "B2",
+          "ipa": "/raɪnd/"
+        },
+        {
+          "word": "husk",
+          "meaning": "vỏ gai bao ngoài",
+          "cefr": "B2",
+          "ipa": "/hʌsk/"
+        },
+        {
+          "word": "pedicel",
+          "meaning": "cuống quả",
+          "cefr": "C1",
+          "ipa": "/ˈpɛdɪsəl/"
+        },
+        {
+          "word": "segment",
+          "meaning": "múi tách rời",
+          "cefr": "B2",
+          "ipa": "/ˈsɛɡmənt/"
+        },
+        {
+          "word": "seed",
+          "meaning": "hạt sầu riêng",
+          "cefr": "A2",
+          "ipa": "/siːd/"
+        }
+      ]
+    },
+    "egg": {
+      "name": "egg",
+      "vn_name": "quả trứng",
+      "domain": "objects",
+      "cefr": "A1",
+      "ipa": "/ɛɡ/",
+      "micro_anatomy": [
+        {
+          "word": "boiled egg",
+          "meaning": "quả trứng luộc",
+          "cefr": "A2",
+          "ipa": "/bɔɪld ɛɡ/"
+        },
+        {
+          "word": "peeled egg",
+          "meaning": "trứng đã bóc vỏ",
+          "cefr": "B1",
+          "ipa": "/piːld ɛɡ/"
+        },
+        {
+          "word": "eggshell",
+          "meaning": "vỏ trứng mỏng",
+          "cefr": "B1",
+          "ipa": "/ˈɛɡʃɛl/"
+        },
+        {
+          "word": "yolk",
+          "meaning": "lòng đỏ trứng béo",
+          "cefr": "B1",
+          "ipa": "/joʊk/"
+        },
+        {
+          "word": "egg white",
+          "meaning": "lòng trắng trứng",
+          "cefr": "B1",
+          "ipa": "/ɛɡ waɪt/"
+        },
+        {
+          "word": "egg slice",
+          "meaning": "lát cắt trứng",
+          "cefr": "A2",
+          "ipa": "/ɛɡ slaɪs/"
+        }
+      ]
+    },
+    "mushroom": {
+      "name": "mushroom",
+      "vn_name": "cây nấm",
+      "domain": "creatures",
+      "cefr": "A2",
+      "ipa": "/ˈmʌʃruːm/",
+      "micro_anatomy": [
+        {
+          "word": "enoki mushroom",
+          "meaning": "nấm kim châm",
+          "cefr": "B1",
+          "ipa": "/ɛˈnoʊki ˈmʌʃruːm/"
+        },
+        {
+          "word": "stem",
+          "meaning": "thân nấm / cuống",
+          "cefr": "B1",
+          "ipa": "/stɛm/"
+        },
+        {
+          "word": "cap",
+          "meaning": "mũ nấm",
+          "cefr": "B1",
+          "ipa": "/kæp/"
+        },
+        {
+          "word": "gill",
+          "meaning": "phiến nấm dưới mũ",
+          "cefr": "B2",
+          "ipa": "/ɡɪl/"
         }
       ]
     }
@@ -59628,6 +59872,1118 @@
       "meaning": "Từ học thuật Oxford (wtf)",
       "tier": "general",
       "level_tier": "advanced"
+    },
+    "grapes": {
+      "word": "grapes",
+      "display_name": "grapes",
+      "meaning": "Chùm nho tươi",
+      "cefr": "A2",
+      "ipa": "/ɡreɪps/",
+      "vn_phonetic": "rây-ps",
+      "domain": "creatures",
+      "tier": "macro",
+      "level_tier": "basic",
+      "parent": "grapes"
+    },
+    "durian": {
+      "word": "durian",
+      "display_name": "Durian",
+      "ipa": "/durian/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Quả sầu riêng",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "jackfruit": {
+      "word": "jackfruit",
+      "display_name": "Jackfruit",
+      "ipa": "/jackfruit/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Quả mít",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "dragon fruit": {
+      "word": "dragon fruit",
+      "display_name": "Dragon Fruit",
+      "ipa": "/ˈdrægən frut/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Quả thanh long",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "mangosteen": {
+      "word": "mangosteen",
+      "display_name": "Mangosteen",
+      "ipa": "/ˈmæŋgoʊˌstin/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Quả măng cụt",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "rambutan": {
+      "word": "rambutan",
+      "display_name": "Rambutan",
+      "ipa": "/rambutan/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Quả chôm chôm",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "lychee": {
+      "word": "lychee",
+      "display_name": "Lychee",
+      "ipa": "/lychee/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Quả vải",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "longan": {
+      "word": "longan",
+      "display_name": "Longan",
+      "ipa": "/ˈlɑŋgən/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Quả nhãn",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "papaya": {
+      "word": "papaya",
+      "display_name": "Papaya",
+      "ipa": "/pəˈpaɪə/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Quả đu đủ",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "guava": {
+      "word": "guava",
+      "display_name": "Guava",
+      "ipa": "/gˈwɑvə/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Quả ổi",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "starfruit": {
+      "word": "starfruit",
+      "display_name": "Starfruit",
+      "ipa": "/starfruit/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Quả khế",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "passion fruit": {
+      "word": "passion fruit",
+      "display_name": "Passion Fruit",
+      "ipa": "/ˈpæʃən frut/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Quả chanh leo",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "avocado": {
+      "word": "avocado",
+      "display_name": "Avocado",
+      "ipa": "/ˌævəˈkɑdoʊ/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Quả bơ",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "pomelo": {
+      "word": "pomelo",
+      "display_name": "Pomelo",
+      "ipa": "/pomelo/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Quả bưởi",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "persimmon": {
+      "word": "persimmon",
+      "display_name": "Persimmon",
+      "ipa": "/persimmon/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Quả hồng",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "pomegranate": {
+      "word": "pomegranate",
+      "display_name": "Pomegranate",
+      "ipa": "/ˌpɑməˈgrænət/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Quả lựu",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "cantaloupe": {
+      "word": "cantaloupe",
+      "display_name": "Cantaloupe",
+      "ipa": "/ˈkæntəˌloʊp/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Quả dưa lưới",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "honeydew": {
+      "word": "honeydew",
+      "display_name": "Honeydew",
+      "ipa": "/ˈhəniˌdu/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Quả dưa bở xanh",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "kiwi": {
+      "word": "kiwi",
+      "display_name": "Kiwi",
+      "ipa": "/ˈkiwi/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Quả kiwi",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "fig": {
+      "word": "fig",
+      "display_name": "Fig",
+      "ipa": "/fɪg/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Quả sung / vả",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "pear": {
+      "word": "pear",
+      "display_name": "Pear",
+      "ipa": "/pɛr/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Quả lê",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "plum": {
+      "word": "plum",
+      "display_name": "Plum",
+      "ipa": "/pləm/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Quả mận",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "blueberry": {
+      "word": "blueberry",
+      "display_name": "Blueberry",
+      "ipa": "/ˈbluˌbɛri/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Quả việt quất",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "raspberry": {
+      "word": "raspberry",
+      "display_name": "Raspberry",
+      "ipa": "/ˈræzˌbɛri/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Quả mâm xôi",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "blackberry": {
+      "word": "blackberry",
+      "display_name": "Blackberry",
+      "ipa": "/ˈblækˌbɛri/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Quả dâu rừng đen",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "apricot": {
+      "word": "apricot",
+      "display_name": "Apricot",
+      "ipa": "/ˈeɪprəˌkɑt/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Quả mơ",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "spike": {
+      "word": "spike",
+      "display_name": "Spike",
+      "ipa": "/spaɪk/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Gai nhọn cứng",
+      "tier": "micro",
+      "level_tier": "advanced"
+    },
+    "rind": {
+      "word": "rind",
+      "display_name": "Rind",
+      "ipa": "/raɪnd/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Lớp vỏ quả dày",
+      "tier": "functional",
+      "level_tier": "advanced"
+    },
+    "husk": {
+      "word": "husk",
+      "display_name": "Husk",
+      "ipa": "/həsk/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Vỏ quả xơ cứng",
+      "tier": "functional",
+      "level_tier": "advanced"
+    },
+    "flesh": {
+      "word": "flesh",
+      "display_name": "Flesh",
+      "ipa": "/flɛʃ/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Thịt quả / cơm quả",
+      "tier": "functional",
+      "level_tier": "advanced"
+    },
+    "pulp": {
+      "word": "pulp",
+      "display_name": "Pulp",
+      "ipa": "/pəlp/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Múi thịt mọng nước",
+      "tier": "functional",
+      "level_tier": "advanced"
+    },
+    "pedicel": {
+      "word": "pedicel",
+      "display_name": "Pedicel",
+      "ipa": "/pedicel/",
+      "cefr": "C1",
+      "domain": "creatures",
+      "meaning": "Cuống quả",
+      "tier": "micro",
+      "level_tier": "advanced"
+    },
+    "peel": {
+      "word": "peel",
+      "display_name": "Peel",
+      "ipa": "/pil/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Vỏ quả mỏng",
+      "tier": "functional",
+      "level_tier": "advanced"
+    },
+    "fruit stem": {
+      "word": "fruit stem",
+      "display_name": "Fruit Stem",
+      "ipa": "/frut stɛm/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Cuống quả tươi",
+      "tier": "micro",
+      "level_tier": "advanced"
+    },
+    "fruit slice": {
+      "word": "fruit slice",
+      "display_name": "Fruit Slice",
+      "ipa": "/frut slaɪs/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Lát cắt quả",
+      "tier": "functional",
+      "level_tier": "basic"
+    },
+    "broccoli": {
+      "word": "broccoli",
+      "display_name": "Broccoli",
+      "ipa": "/ˈbrɑkəli/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Súp lơ xanh",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "cauliflower": {
+      "word": "cauliflower",
+      "display_name": "Cauliflower",
+      "ipa": "/ˈkɑləˌflaʊər/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Súp lơ trắng",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "cabbage": {
+      "word": "cabbage",
+      "display_name": "Cabbage",
+      "ipa": "/ˈkæbɪʤ/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Bắp cải",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "eggplant": {
+      "word": "eggplant",
+      "display_name": "Eggplant",
+      "ipa": "/ˈɛgˌplænt/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Cà tím",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "bell pepper": {
+      "word": "bell pepper",
+      "display_name": "Bell Pepper",
+      "ipa": "/bɛl ˈpɛpər/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Ớt chuông",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "chili pepper": {
+      "word": "chili pepper",
+      "display_name": "Chili Pepper",
+      "ipa": "/ˈʧɪli ˈpɛpər/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Quả ớt cay",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "cucumber": {
+      "word": "cucumber",
+      "display_name": "Cucumber",
+      "ipa": "/ˈkjukəmbər/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Dưa chuột",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "zucchini": {
+      "word": "zucchini",
+      "display_name": "Zucchini",
+      "ipa": "/zuˈkini/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Bí ngòi",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "pumpkin": {
+      "word": "pumpkin",
+      "display_name": "Pumpkin",
+      "ipa": "/ˈpəmpkɪn/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Quả bí đỏ",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "radish": {
+      "word": "radish",
+      "display_name": "Radish",
+      "ipa": "/ˈrædɪʃ/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Củ cải",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "sweet potato": {
+      "word": "sweet potato",
+      "display_name": "Sweet Potato",
+      "ipa": "/swit pəˈteɪˌtoʊ/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Củ khoai lang",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "corn": {
+      "word": "corn",
+      "display_name": "Corn",
+      "ipa": "/kɔrn/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Bắp ngô",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "lettuce": {
+      "word": "lettuce",
+      "display_name": "Lettuce",
+      "ipa": "/ˈlɛtəs/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Rau xà lách",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "spinach": {
+      "word": "spinach",
+      "display_name": "Spinach",
+      "ipa": "/ˈspɪnəʧ/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Rau chân vịt / bina",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "celery": {
+      "word": "celery",
+      "display_name": "Celery",
+      "ipa": "/ˈsɛləri/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Cần tây",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "asparagus": {
+      "word": "asparagus",
+      "display_name": "Asparagus",
+      "ipa": "/əˈspɛrəgəs/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Măng tây",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "penguin": {
+      "word": "penguin",
+      "display_name": "Penguin",
+      "ipa": "/ˈpɛŋgwən/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Chim cánh cụt",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "turtle": {
+      "word": "turtle",
+      "display_name": "Turtle",
+      "ipa": "/ˈtərtəl/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Con rùa",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "horn": {
+      "word": "horn",
+      "display_name": "Horn",
+      "ipa": "/hɔrn/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Sừng động vật",
+      "tier": "functional",
+      "level_tier": "advanced"
+    },
+    "paw pad": {
+      "word": "paw pad",
+      "display_name": "Paw Pad",
+      "ipa": "/pɔ pæd/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Đệm thịt bàn chân",
+      "tier": "micro",
+      "level_tier": "advanced"
+    },
+    "bonsai": {
+      "word": "bonsai",
+      "display_name": "Bonsai",
+      "ipa": "/bɑnˈsaɪ/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Cây cảnh bonsai",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "drone": {
+      "word": "drone",
+      "display_name": "Drone",
+      "ipa": "/droʊn/",
+      "cefr": "B1",
+      "domain": "objects",
+      "meaning": "Thiết bị bay không người lái",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "submarine": {
+      "word": "submarine",
+      "display_name": "Submarine",
+      "ipa": "/ˌsəbmərˈin/",
+      "cefr": "B1",
+      "domain": "objects",
+      "meaning": "Tàu ngầm",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "pedal": {
+      "word": "pedal",
+      "display_name": "Pedal",
+      "ipa": "/ˈpɛdəl/",
+      "cefr": "B1",
+      "domain": "objects",
+      "meaning": "Bàn đạp",
+      "tier": "functional",
+      "level_tier": "advanced"
+    },
+    "brake lever": {
+      "word": "brake lever",
+      "display_name": "Brake Lever",
+      "ipa": "/breɪk ˈlɛvər/",
+      "cefr": "B2",
+      "domain": "objects",
+      "meaning": "Tay phanh / cần phanh",
+      "tier": "micro",
+      "level_tier": "advanced"
+    },
+    "kickstand": {
+      "word": "kickstand",
+      "display_name": "Kickstand",
+      "ipa": "/kickstand/",
+      "cefr": "B2",
+      "domain": "objects",
+      "meaning": "Chân chống xe",
+      "tier": "micro",
+      "level_tier": "advanced"
+    },
+    "license plate": {
+      "word": "license plate",
+      "display_name": "License Plate",
+      "ipa": "/ˈlaɪsəns pleɪt/",
+      "cefr": "B1",
+      "domain": "objects",
+      "meaning": "Biển số xe",
+      "tier": "micro",
+      "level_tier": "advanced"
+    },
+    "tape measure": {
+      "word": "tape measure",
+      "display_name": "Tape Measure",
+      "ipa": "/teɪp ˈmɛʒər/",
+      "cefr": "B1",
+      "domain": "objects",
+      "meaning": "Thước cuộn",
+      "tier": "functional",
+      "level_tier": "advanced"
+    },
+    "drum": {
+      "word": "drum",
+      "display_name": "Drum",
+      "ipa": "/drəm/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Bộ trống",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "stethoscope": {
+      "word": "stethoscope",
+      "display_name": "Stethoscope",
+      "ipa": "/ˈstɛθəˌskoʊp/",
+      "cefr": "B2",
+      "domain": "objects",
+      "meaning": "Ống nghe y tế",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "syringe": {
+      "word": "syringe",
+      "display_name": "Syringe",
+      "ipa": "/ˈsɪrɪnʤ/",
+      "cefr": "B2",
+      "domain": "objects",
+      "meaning": "Ống tiêm",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "thermometer": {
+      "word": "thermometer",
+      "display_name": "Thermometer",
+      "ipa": "/θərˈmɑmətər/",
+      "cefr": "B1",
+      "domain": "objects",
+      "meaning": "Nhiệt kế",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "wristwatch": {
+      "word": "wristwatch",
+      "display_name": "Wristwatch",
+      "ipa": "/ˈrɪstˌwɑʧ/",
+      "cefr": "A1",
+      "domain": "objects",
+      "meaning": "Đồng hồ đeo tay",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "headphones": {
+      "word": "headphones",
+      "display_name": "Headphones",
+      "ipa": "/ˈhɛdˌfoʊnz/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Tai nghe chụp tai",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "earbuds": {
+      "word": "earbuds",
+      "display_name": "Earbuds",
+      "ipa": "/earbuds/",
+      "cefr": "B1",
+      "domain": "objects",
+      "meaning": "Tai nghe nhét tai",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "motherboard": {
+      "word": "motherboard",
+      "display_name": "Motherboard",
+      "ipa": "/motherboard/",
+      "cefr": "B2",
+      "domain": "objects",
+      "meaning": "Bo mạch chủ",
+      "tier": "functional",
+      "level_tier": "advanced"
+    },
+    "microchip": {
+      "word": "microchip",
+      "display_name": "Microchip",
+      "ipa": "/ˈmaɪˌkroʊˈʧɪp/",
+      "cefr": "B2",
+      "domain": "objects",
+      "meaning": "Vi mạch tích hợp / chip",
+      "tier": "micro",
+      "level_tier": "advanced"
+    },
+    "circuit board": {
+      "word": "circuit board",
+      "display_name": "Circuit Board",
+      "ipa": "/ˈsərkət bɔrd/",
+      "cefr": "B2",
+      "domain": "objects",
+      "meaning": "Bảng mạch điện tử",
+      "tier": "functional",
+      "level_tier": "advanced"
+    },
+    "usb cable": {
+      "word": "usb cable",
+      "display_name": "Usb Cable",
+      "ipa": "/usb cable/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Cáp kết nối USB",
+      "tier": "functional",
+      "level_tier": "basic"
+    },
+    "baguette": {
+      "word": "baguette",
+      "display_name": "Baguette",
+      "ipa": "/ˌbæˈgɛt/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Bánh mì Pháp",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "noodle": {
+      "word": "noodle",
+      "display_name": "Noodle",
+      "ipa": "/ˈnudəl/",
+      "cefr": "A1",
+      "domain": "objects",
+      "meaning": "Sợi mì / bún",
+      "tier": "micro",
+      "level_tier": "basic"
+    },
+    "ramen": {
+      "word": "ramen",
+      "display_name": "Ramen",
+      "ipa": "/ramen/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Mì ramen Nhật",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "burger": {
+      "word": "burger",
+      "display_name": "Burger",
+      "ipa": "/ˈbərgər/",
+      "cefr": "A1",
+      "domain": "objects",
+      "meaning": "Bánh mì kẹp burger",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "sushi": {
+      "word": "sushi",
+      "display_name": "Sushi",
+      "ipa": "/ˈsuʃi/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Món sushi",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "spring roll": {
+      "word": "spring roll",
+      "display_name": "Spring Roll",
+      "ipa": "/spərɪŋ roʊl/",
+      "cefr": "B1",
+      "domain": "objects",
+      "meaning": "Nem rán / chả giò",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "sausage": {
+      "word": "sausage",
+      "display_name": "Sausage",
+      "ipa": "/ˈsɔsɪʤ/",
+      "cefr": "A1",
+      "domain": "objects",
+      "meaning": "Cây xúc xích",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "water bottle": {
+      "word": "water bottle",
+      "display_name": "Water Bottle",
+      "ipa": "/ˈwɔtər ˈbɑtəl/",
+      "cefr": "A1",
+      "domain": "objects",
+      "meaning": "Chai nước suối",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "blackboard": {
+      "word": "blackboard",
+      "display_name": "Blackboard",
+      "ipa": "/ˈblækˌbɔrd/",
+      "cefr": "A1",
+      "domain": "objects",
+      "meaning": "Bảng đen viết phấn",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "textbook": {
+      "word": "textbook",
+      "display_name": "Textbook",
+      "ipa": "/ˈtɛkstˌbʊk/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Sách giáo khoa",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "desk chair": {
+      "word": "desk chair",
+      "display_name": "Desk Chair",
+      "ipa": "/dɛsk ʧɛr/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Ghế tựa bàn làm việc",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "coffee table": {
+      "word": "coffee table",
+      "display_name": "Coffee Table",
+      "ipa": "/ˈkɔfi ˈteɪbəl/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Bàn trà phòng khách",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "floor lamp": {
+      "word": "floor lamp",
+      "display_name": "Floor Lamp",
+      "ipa": "/flɔr læmp/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Đèn cây đứng sàn",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "ceiling fan": {
+      "word": "ceiling fan",
+      "display_name": "Ceiling Fan",
+      "ipa": "/ˈsilɪŋ fæn/",
+      "cefr": "B1",
+      "domain": "objects",
+      "meaning": "Quạt trần",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "wall clock": {
+      "word": "wall clock",
+      "display_name": "Wall Clock",
+      "ipa": "/wɔl klɑk/",
+      "cefr": "A1",
+      "domain": "objects",
+      "meaning": "Đồng hồ treo tường",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "vase": {
+      "word": "vase",
+      "display_name": "Vase",
+      "ipa": "/vɑz/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Bình cắm hoa",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "traffic cone": {
+      "word": "traffic cone",
+      "display_name": "Traffic Cone",
+      "ipa": "/ˈtræfɪk koʊn/",
+      "cefr": "B1",
+      "domain": "objects",
+      "meaning": "Cọc tiêu giao thông hình nón",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "street lamp": {
+      "word": "street lamp",
+      "display_name": "Street Lamp",
+      "ipa": "/strit læmp/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Đèn đường chiếu sáng",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "fire hydrant": {
+      "word": "fire hydrant",
+      "display_name": "Fire Hydrant",
+      "ipa": "/faɪər ˈhaɪdrənt/",
+      "cefr": "B2",
+      "domain": "objects",
+      "meaning": "Trụ nước cứu hỏa",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "road sign": {
+      "word": "road sign",
+      "display_name": "Road Sign",
+      "ipa": "/roʊd saɪn/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Biển báo giao thông",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "trash can": {
+      "word": "trash can",
+      "display_name": "Trash Can",
+      "ipa": "/træʃ kən/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Thùng rác",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "fence": {
+      "word": "fence",
+      "display_name": "Fence",
+      "ipa": "/fɛns/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Hàng rào bảo vệ",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "boiled egg": {
+      "word": "boiled egg",
+      "display_name": "Boiled Egg",
+      "ipa": "/bɔɪld ɛg/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Quả trứng luộc",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "peeled egg": {
+      "word": "peeled egg",
+      "display_name": "Peeled Egg",
+      "ipa": "/pild ɛg/",
+      "cefr": "B1",
+      "domain": "objects",
+      "meaning": "Trứng đã bóc vỏ",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "eggshell": {
+      "word": "eggshell",
+      "display_name": "Eggshell",
+      "ipa": "/ˈɛgˌʃɛl/",
+      "cefr": "B1",
+      "domain": "objects",
+      "meaning": "Vỏ trứng",
+      "tier": "functional",
+      "level_tier": "advanced"
+    },
+    "egg shell": {
+      "word": "egg shell",
+      "display_name": "Egg Shell",
+      "ipa": "/ɛg ʃɛl/",
+      "cefr": "B1",
+      "domain": "objects",
+      "meaning": "Mảnh vỏ trứng",
+      "tier": "functional",
+      "level_tier": "advanced"
+    },
+    "yolk": {
+      "word": "yolk",
+      "display_name": "Yolk",
+      "ipa": "/joʊk/",
+      "cefr": "B1",
+      "domain": "objects",
+      "meaning": "Lòng đỏ trứng",
+      "tier": "micro",
+      "level_tier": "advanced"
+    },
+    "egg yolk": {
+      "word": "egg yolk",
+      "display_name": "Egg Yolk",
+      "ipa": "/ɛg joʊk/",
+      "cefr": "B1",
+      "domain": "objects",
+      "meaning": "Lòng đỏ trứng béo",
+      "tier": "micro",
+      "level_tier": "advanced"
+    },
+    "egg white": {
+      "word": "egg white",
+      "display_name": "Egg White",
+      "ipa": "/ɛg waɪt/",
+      "cefr": "B1",
+      "domain": "objects",
+      "meaning": "Lòng trắng trứng",
+      "tier": "functional",
+      "level_tier": "advanced"
+    },
+    "egg slice": {
+      "word": "egg slice",
+      "display_name": "Egg Slice",
+      "ipa": "/ɛg slaɪs/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Lát cắt trứng luộc",
+      "tier": "functional",
+      "level_tier": "basic"
+    },
+    "fried egg": {
+      "word": "fried egg",
+      "display_name": "Fried Egg",
+      "ipa": "/frid ɛg/",
+      "cefr": "A2",
+      "domain": "objects",
+      "meaning": "Trứng rán / ốp la",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "mushrooms": {
+      "word": "mushrooms",
+      "display_name": "Mushrooms",
+      "ipa": "/ˈməʃrumz/",
+      "cefr": "A2",
+      "domain": "creatures",
+      "meaning": "Nấm ăn",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "enoki mushroom": {
+      "word": "enoki mushroom",
+      "display_name": "Enoki Mushroom",
+      "ipa": "/enoki mushroom/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Nấm kim châm",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "enoki": {
+      "word": "enoki",
+      "display_name": "Enoki",
+      "ipa": "/enoki/",
+      "cefr": "B1",
+      "domain": "creatures",
+      "meaning": "Nấm kim châm",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "fungus": {
+      "word": "fungus",
+      "display_name": "Fungus",
+      "ipa": "/ˈfəŋgəs/",
+      "cefr": "B2",
+      "domain": "creatures",
+      "meaning": "Nấm sinh học",
+      "tier": "macro",
+      "level_tier": "advanced"
+    },
+    "vegetable": {
+      "word": "vegetable",
+      "display_name": "Vegetable",
+      "ipa": "/ˈvɛʤtəbəl/",
+      "cefr": "A1",
+      "domain": "creatures",
+      "meaning": "Rau củ",
+      "tier": "macro",
+      "level_tier": "basic"
+    },
+    "vegetables": {
+      "word": "vegetables",
+      "display_name": "Vegetables",
+      "ipa": "/ˈvɛʤtəbəlz/",
+      "cefr": "A1",
+      "domain": "creatures",
+      "meaning": "Rau củ quả tươi",
+      "tier": "macro",
+      "level_tier": "basic"
     }
   }
 }

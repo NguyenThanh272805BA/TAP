@@ -1,0 +1,11 @@
+{
+  "sample_id": "feedback_1791852187_eb06ab",
+  "timestamp": "2026-10-13 07:43:07",
+  "corrected_word": "grapes",
+  "previous_label": "hamburger",
+  "meaning": "Chùm nho tươi mọng nước",
+  "cefr": "A2",
+  "domain": "creatures",
+  "image_path": "data/user_feedback/feedback_1791852187_eb06ab.jpg",
+  "normalized_box": {}
+}

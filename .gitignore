@@ -86,6 +86,7 @@ instance/
 temp/
 tmp/
 scratch/
+data/user_feedback/*.jpg
 
 # ==============================================================================
 # LARGE AI/ML WEIGHTS & TRAINING ARTIFACTS (Tránh quá tải Git / Git LFS)

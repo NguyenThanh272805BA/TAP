@@ -8,6 +8,7 @@ except ImportError:
     ipa = None
 
 from app.ml_models.vietnamese_phonetics import get_vietnamese_phonetic
+from app.ml_models.english_phonetics import get_english_ipa
 
 # Đường dẫn tới các file dữ liệu
 CURRENT_DIR = os.path.dirname(__file__)
@@ -285,13 +286,142 @@ OBJECT_PARTS_TAXONOMY: Dict[str, Dict[str, Any]] = {
         }
     },
     "plant": {
-        "vn_name": "Chậu cây cảnh",
+        "vn_name": "Cây xanh / Cây cối",
         "cefr": "A1",
         "domain": "creatures",
         "parts": {
             "leaf": {"vn": "Lá cây", "cefr": "A1", "tier": "functional"},
             "stem": {"vn": "Cành thân cây", "cefr": "B1", "tier": "functional"},
-            "pot": {"vn": "Chậu trồng", "cefr": "A2", "tier": "functional"}
+            "pot": {"vn": "Chậu trồng", "cefr": "A2", "tier": "functional"},
+            "bark": {"vn": "Vỏ cây", "cefr": "B2", "tier": "micro"},
+            "branch": {"vn": "Nhánh cây", "cefr": "B1", "tier": "functional"}
+        }
+    },
+    "fruit": {
+        "vn_name": "Trái cây / Hoa quả",
+        "cefr": "A1",
+        "domain": "creatures",
+        "parts": {
+            "durian": {"vn": "Quả sầu riêng", "cefr": "B1", "tier": "macro"},
+            "seed": {"vn": "Hạt quả", "cefr": "A2", "tier": "micro"},
+            "flesh": {"vn": "Thịt quả / Cơm quả", "cefr": "B1", "tier": "functional"},
+            "pulp": {"vn": "Phần thịt quả vàng béo", "cefr": "B1", "tier": "functional"},
+            "rind": {"vn": "Lớp vỏ quả dày", "cefr": "B2", "tier": "functional"},
+            "husk": {"vn": "Vỏ quả cứng", "cefr": "B2", "tier": "functional"},
+            "thorn": {"vn": "Gai nhọn sắc", "cefr": "B2", "tier": "micro"},
+            "spike": {"vn": "Gai nhọn cứng", "cefr": "B2", "tier": "micro"},
+            "skin": {"vn": "Lớp vỏ quả", "cefr": "A2", "tier": "functional"},
+            "peel": {"vn": "Vỏ quả", "cefr": "B1", "tier": "functional"},
+            "stem": {"vn": "Cuống quả", "cefr": "B1", "tier": "micro"},
+            "slice": {"vn": "Lát cắt quả", "cefr": "A2", "tier": "functional"},
+            "leaf": {"vn": "Lá cây tươi", "cefr": "A1", "tier": "functional"}
+        }
+    },
+    "egg": {
+        "vn_name": "Quả trứng",
+        "cefr": "A1",
+        "domain": "objects",
+        "parts": {
+            "egg": {"vn": "Quả trứng", "cefr": "A1", "tier": "macro"},
+            "boiled egg": {"vn": "Quả trứng luộc", "cefr": "A2", "tier": "macro"},
+            "peeled egg": {"vn": "Trứng đã bóc vỏ", "cefr": "B1", "tier": "macro"},
+            "eggshell": {"vn": "Vỏ trứng", "cefr": "B1", "tier": "functional"},
+            "egg shell": {"vn": "Mảnh vỏ trứng", "cefr": "B1", "tier": "functional"},
+            "yolk": {"vn": "Lòng đỏ trứng", "cefr": "B1", "tier": "micro"},
+            "egg yolk": {"vn": "Lòng đỏ trứng béo", "cefr": "B1", "tier": "micro"},
+            "egg white": {"vn": "Lòng trắng trứng", "cefr": "B1", "tier": "functional"},
+            "egg slice": {"vn": "Lát cắt trứng luộc", "cefr": "A2", "tier": "functional"}
+        }
+    },
+    "mushroom": {
+        "vn_name": "Nấm & Rau củ",
+        "cefr": "A2",
+        "domain": "creatures",
+        "parts": {
+            "mushroom": {"vn": "Cây nấm tươi", "cefr": "A2", "tier": "macro"},
+            "mushrooms": {"vn": "Nấm ăn", "cefr": "A2", "tier": "macro"},
+            "enoki mushroom": {"vn": "Nấm kim châm", "cefr": "B1", "tier": "macro"},
+            "enoki": {"vn": "Nấm kim châm", "cefr": "B1", "tier": "macro"},
+            "fungus": {"vn": "Nấm sinh học", "cefr": "B2", "tier": "macro"},
+            "vegetable": {"vn": "Rau củ", "cefr": "A1", "tier": "macro"},
+            "vegetables": {"vn": "Rau củ tươi", "cefr": "A1", "tier": "macro"},
+            "cap": {"vn": "Mũ nấm", "cefr": "B1", "tier": "functional"},
+            "stem": {"vn": "Thân nấm", "cefr": "B1", "tier": "micro"},
+            "gill": {"vn": "Phiến nấm / Mang nấm", "cefr": "B2", "tier": "micro"},
+            "stalk": {"vn": "Cuống nấm", "cefr": "B2", "tier": "functional"}
+        }
+    },
+    "durian": {
+        "vn_name": "Quả sầu riêng",
+        "cefr": "B1",
+        "domain": "creatures",
+        "parts": {
+            "durian": {"vn": "Quả sầu riêng", "cefr": "B1", "tier": "macro"},
+            "thorn": {"vn": "Gai sầu riêng", "cefr": "B2", "tier": "micro"},
+            "spike": {"vn": "Gai nhọn cứng", "cefr": "B2", "tier": "micro"},
+            "flesh": {"vn": "Cơm sầu riêng / Múi thịt", "cefr": "B1", "tier": "functional"},
+            "pulp": {"vn": "Phần thịt quả vàng béo", "cefr": "B1", "tier": "functional"},
+            "rind": {"vn": "Lớp vỏ gai dày", "cefr": "B2", "tier": "functional"},
+            "husk": {"vn": "Vỏ quả cứng", "cefr": "B2", "tier": "functional"},
+            "stem": {"vn": "Cuống sầu riêng", "cefr": "B1", "tier": "micro"},
+            "seed": {"vn": "Hạt sầu riêng", "cefr": "A2", "tier": "micro"},
+            "segment": {"vn": "Múi sầu riêng tách rời", "cefr": "B2", "tier": "functional"}
+        }
+    },
+    "cat": {
+        "vn_name": "Con mèo",
+        "cefr": "A1",
+        "domain": "creatures",
+        "parts": {
+            "whisker": {"vn": "Râu mèo", "cefr": "B2", "tier": "micro"},
+            "paw": {"vn": "Bàn chân / Chân vuốt", "cefr": "B1", "tier": "functional"},
+            "claw": {"vn": "Móng vuốt", "cefr": "B2", "tier": "micro"},
+            "fur": {"vn": "Bộ lông mềm", "cefr": "A2", "tier": "functional"},
+            "tail": {"vn": "Đuôi mèo", "cefr": "A2", "tier": "functional"},
+            "ear": {"vn": "Tai mèo", "cefr": "A1", "tier": "functional"},
+            "snout": {"vn": "Mõm mèo", "cefr": "B2", "tier": "micro"},
+            "eye": {"vn": "Mắt mèo", "cefr": "A1", "tier": "micro"}
+        }
+    },
+    "dog": {
+        "vn_name": "Con chó",
+        "cefr": "A1",
+        "domain": "creatures",
+        "parts": {
+            "snout": {"vn": "Mõm chó", "cefr": "B2", "tier": "micro"},
+            "paw": {"vn": "Bàn chân / Chân chó", "cefr": "B1", "tier": "functional"},
+            "tail": {"vn": "Đuôi chó", "cefr": "A2", "tier": "functional"},
+            "fur": {"vn": "Lông chó", "cefr": "A2", "tier": "functional"},
+            "collar": {"vn": "Vòng cổ", "cefr": "B1", "tier": "functional"},
+            "ear": {"vn": "Tai chó", "cefr": "A1", "tier": "functional"}
+        }
+    },
+    "car": {
+        "vn_name": "Xe ô tô / Xe hơi",
+        "cefr": "A1",
+        "domain": "objects",
+        "parts": {
+            "wheel": {"vn": "Bánh xe ô tô", "cefr": "A2", "tier": "functional"},
+            "tire": {"vn": "Lốp xe", "cefr": "A2", "tier": "functional"},
+            "headlight": {"vn": "Đèn pha trước", "cefr": "B1", "tier": "functional"},
+            "windshield": {"vn": "Kính chắn gió", "cefr": "B2", "tier": "functional"},
+            "side mirror": {"vn": "Gương chiếu hậu", "cefr": "B1", "tier": "micro"},
+            "door": {"vn": "Cửa xe", "cefr": "A1", "tier": "functional"},
+            "hood": {"vn": "Nắp capo", "cefr": "B2", "tier": "functional"},
+            "bumper": {"vn": "Cản va chạm", "cefr": "B2", "tier": "micro"},
+            "license plate": {"vn": "Biển số xe", "cefr": "B1", "tier": "micro"}
+        }
+    },
+    "flower": {
+        "vn_name": "Bông hoa",
+        "cefr": "A1",
+        "domain": "creatures",
+        "parts": {
+            "petal": {"vn": "Cánh hoa", "cefr": "A2", "tier": "functional"},
+            "stem": {"vn": "Cành cuống hoa", "cefr": "B1", "tier": "micro"},
+            "bud": {"vn": "Nụ hoa", "cefr": "B2", "tier": "micro"},
+            "leaf": {"vn": "Lá hoa", "cefr": "A1", "tier": "functional"},
+            "pollen": {"vn": "Phấn hoa", "cefr": "B2", "tier": "micro"}
         }
     },
     "burger": {
@@ -346,16 +476,213 @@ OBJECT_PARTS_TAXONOMY: Dict[str, Dict[str, Any]] = {
             "leaf": {"vn": "Lá nho", "cefr": "A1", "tier": "functional"}
         }
     },
-    "fruit": {
-        "vn_name": "Trái cây / Hoa quả",
+    "sugar apple": {
+        "vn_name": "Quả na / Mãng cầu ta",
+        "cefr": "B1",
+        "domain": "creatures",
+        "parts": {
+            "seed": {"vn": "Hạt na đen", "cefr": "A2", "tier": "micro"},
+            "flesh": {"vn": "Cơm na trắng ngọt", "cefr": "B1", "tier": "functional"},
+            "pulp": {"vn": "Múi thịt na", "cefr": "B1", "tier": "functional"},
+            "skin": {"vn": "Vỏ na mắt rãnh", "cefr": "A2", "tier": "functional"},
+            "stem": {"vn": "Cuống quả na", "cefr": "B1", "tier": "micro"},
+            "segment": {"vn": "Múi na", "cefr": "B2", "tier": "functional"}
+        }
+    },
+    "custard apple": {
+        "vn_name": "Quả na / Mãng cầu",
+        "cefr": "B1",
+        "domain": "creatures",
+        "parts": {
+            "seed": {"vn": "Hạt na", "cefr": "A2", "tier": "micro"},
+            "flesh": {"vn": "Thịt quả trắng ngọt", "cefr": "B1", "tier": "functional"},
+            "pulp": {"vn": "Múi thịt quả", "cefr": "B1", "tier": "functional"},
+            "skin": {"vn": "Lớp vỏ ngoài", "cefr": "A2", "tier": "functional"},
+            "stem": {"vn": "Cuống quả", "cefr": "B1", "tier": "micro"}
+        }
+    },
+    "soursop": {
+        "vn_name": "Quả mãng cầu xiêm",
+        "cefr": "B2",
+        "domain": "creatures",
+        "parts": {
+            "seed": {"vn": "Hạt mãng cầu", "cefr": "A2", "tier": "micro"},
+            "flesh": {"vn": "Thịt quả trắng ngà", "cefr": "B1", "tier": "functional"},
+            "pulp": {"vn": "Múi thịt quả", "cefr": "B1", "tier": "functional"},
+            "skin": {"vn": "Vỏ quả gai mềm", "cefr": "A2", "tier": "functional"},
+            "stem": {"vn": "Cuống quả", "cefr": "B1", "tier": "micro"}
+        }
+    },
+    "apple": {
+        "vn_name": "Quả táo",
         "cefr": "A1",
         "domain": "creatures",
         "parts": {
-            "grapes": {"vn": "Chùm nho", "cefr": "A2", "tier": "macro"},
-            "skin": {"vn": "Vỏ quả", "cefr": "A2", "tier": "functional"},
-            "stem": {"vn": "Cuống quả", "cefr": "B1", "tier": "functional"},
-            "seed": {"vn": "Hạt quả", "cefr": "A2", "tier": "micro"},
-            "pulp": {"vn": "Thịt quả / Ruột", "cefr": "B2", "tier": "micro"}
+            "skin": {"vn": "Vỏ táo", "cefr": "A2", "tier": "functional"},
+            "flesh": {"vn": "Thịt táo giòn ngọt", "cefr": "B1", "tier": "functional"},
+            "core": {"vn": "Lõi táo", "cefr": "B1", "tier": "functional"},
+            "seed": {"vn": "Hạt táo", "cefr": "A2", "tier": "micro"},
+            "stem": {"vn": "Cuống táo", "cefr": "B1", "tier": "micro"}
+        }
+    },
+    "banana": {
+        "vn_name": "Quả chuối",
+        "cefr": "A1",
+        "domain": "creatures",
+        "parts": {
+            "peel": {"vn": "Vỏ chuối", "cefr": "B1", "tier": "functional"},
+            "pulp": {"vn": "Ruột chuối", "cefr": "B1", "tier": "functional"},
+            "stem": {"vn": "Cuống chuối", "cefr": "B1", "tier": "micro"}
+        }
+    },
+    "orange": {
+        "vn_name": "Quả cam",
+        "cefr": "A1",
+        "domain": "creatures",
+        "parts": {
+            "peel": {"vn": "Vỏ cam", "cefr": "B1", "tier": "functional"},
+            "segment": {"vn": "Múi cam", "cefr": "B2", "tier": "functional"},
+            "seed": {"vn": "Hạt cam", "cefr": "A2", "tier": "micro"},
+            "pulp": {"vn": "Tép cam mọng nước", "cefr": "B1", "tier": "functional"}
+        }
+    },
+    "watermelon": {
+        "vn_name": "Quả dưa hấu",
+        "cefr": "A2",
+        "domain": "creatures",
+        "parts": {
+            "rind": {"vn": "Vỏ dưa hấu", "cefr": "B2", "tier": "functional"},
+            "flesh": {"vn": "Ruột dưa đỏ mọng", "cefr": "B1", "tier": "functional"},
+            "seed": {"vn": "Hạt dưa", "cefr": "A2", "tier": "micro"},
+            "slice": {"vn": "Miếng dưa hấu", "cefr": "A2", "tier": "functional"}
+        }
+    },
+    "mango": {
+        "vn_name": "Quả xoài",
+        "cefr": "A2",
+        "domain": "creatures",
+        "parts": {
+            "skin": {"vn": "Vỏ xoài", "cefr": "A2", "tier": "functional"},
+            "flesh": {"vn": "Thịt xoài vàng ngọt", "cefr": "B1", "tier": "functional"},
+            "seed": {"vn": "Hạt xoài", "cefr": "A2", "tier": "functional"},
+            "stem": {"vn": "Cuống xoài", "cefr": "B1", "tier": "micro"}
+        }
+    },
+    "mountain": {
+        "vn_name": "Ngọn núi",
+        "cefr": "A1",
+        "domain": "scenes",
+        "parts": {
+            "peak": {"vn": "Đỉnh núi", "cefr": "B1", "tier": "functional"},
+            "summit": {"vn": "Chóp núi cao nhất", "cefr": "B2", "tier": "functional"},
+            "slope": {"vn": "Sườn dốc núi", "cefr": "B1", "tier": "functional"},
+            "cliff": {"vn": "Vách đá dựng đứng", "cefr": "B1", "tier": "functional"},
+            "rock": {"vn": "Khối đá / Mỏm đá", "cefr": "A1", "tier": "functional"},
+            "valley": {"vn": "Thung lũng", "cefr": "A2", "tier": "functional"},
+            "ridge": {"vn": "Sống núi", "cefr": "B2", "tier": "micro"}
+        }
+    },
+    "mountain range": {
+        "vn_name": "Dãy núi trùng điệp",
+        "cefr": "B1",
+        "domain": "scenes",
+        "parts": {
+            "peak": {"vn": "Đỉnh núi", "cefr": "B1", "tier": "functional"},
+            "cliff": {"vn": "Vách đá", "cefr": "B1", "tier": "functional"},
+            "valley": {"vn": "Thung lũng", "cefr": "A2", "tier": "functional"},
+            "ridge": {"vn": "Sống núi", "cefr": "B2", "tier": "micro"},
+            "slope": {"vn": "Sườn núi", "cefr": "B1", "tier": "functional"}
+        }
+    },
+    "motorcycle": {
+        "vn_name": "Xe máy / Xe mô tô",
+        "cefr": "A2",
+        "domain": "objects",
+        "parts": {
+            "handlebar": {"vn": "Tay lái / Ghi-đông", "cefr": "B1", "tier": "functional"},
+            "wheel": {"vn": "Bánh xe", "cefr": "A2", "tier": "functional"},
+            "tire": {"vn": "Lốp xe", "cefr": "B1", "tier": "functional"},
+            "mirror": {"vn": "Gương chiếu hậu", "cefr": "A2", "tier": "functional"},
+            "seat": {"vn": "Yên xe ngồi", "cefr": "A2", "tier": "functional"},
+            "helmet": {"vn": "Mũ bảo hiểm", "cefr": "A2", "tier": "functional"},
+            "headlight": {"vn": "Đèn pha trước", "cefr": "B1", "tier": "functional"},
+            "exhaust pipe": {"vn": "Ống xả / Bô xe", "cefr": "B2", "tier": "functional"},
+            "kickstand": {"vn": "Chân chống xe", "cefr": "B2", "tier": "micro"},
+            "license plate": {"vn": "Biển số xe", "cefr": "B1", "tier": "micro"},
+            "engine": {"vn": "Động cơ máy", "cefr": "B1", "tier": "functional"},
+            "brake lever": {"vn": "Tay phanh / Tay thắng", "cefr": "B2", "tier": "micro"}
+        }
+    },
+    "motorbike": {
+        "vn_name": "Xe mô tô / Xe máy",
+        "cefr": "A2",
+        "domain": "objects",
+        "parts": {
+            "handlebar": {"vn": "Tay lái / Ghi-đông", "cefr": "B1", "tier": "functional"},
+            "wheel": {"vn": "Bánh xe", "cefr": "A2", "tier": "functional"},
+            "tire": {"vn": "Lốp xe", "cefr": "B1", "tier": "functional"},
+            "helmet": {"vn": "Mũ bảo hiểm", "cefr": "A2", "tier": "functional"},
+            "seat": {"vn": "Yên xe ngồi", "cefr": "A2", "tier": "functional"},
+            "mirror": {"vn": "Gương chiếu hậu", "cefr": "A2", "tier": "functional"},
+            "exhaust pipe": {"vn": "Ống bô xe", "cefr": "B2", "tier": "functional"},
+            "engine": {"vn": "Động cơ máy", "cefr": "B1", "tier": "functional"}
+        }
+    },
+    "scooter": {
+        "vn_name": "Xe tay ga",
+        "cefr": "B1",
+        "domain": "objects",
+        "parts": {
+            "handlebar": {"vn": "Tay lái xe", "cefr": "B1", "tier": "functional"},
+            "wheel": {"vn": "Bánh xe", "cefr": "A2", "tier": "functional"},
+            "seat": {"vn": "Yên xe tay ga", "cefr": "A2", "tier": "functional"},
+            "helmet": {"vn": "Mũ bảo hiểm", "cefr": "A2", "tier": "functional"},
+            "mirror": {"vn": "Gương chiếu hậu", "cefr": "A2", "tier": "functional"},
+            "headlight": {"vn": "Đèn pha", "cefr": "B1", "tier": "functional"},
+            "floorboard": {"vn": "Sàn để chân", "cefr": "B2", "tier": "functional"}
+        }
+    },
+    "tree": {
+        "vn_name": "Cây cối / Tán cây",
+        "cefr": "A1",
+        "domain": "creatures",
+        "parts": {
+            "canopy": {"vn": "Vòm tán lá che mát", "cefr": "B2", "tier": "functional"},
+            "branch": {"vn": "Cành cây", "cefr": "B1", "tier": "functional"},
+            "leaf": {"vn": "Lá cây xanh", "cefr": "A1", "tier": "functional"},
+            "trunk": {"vn": "Thân cây gỗ", "cefr": "B1", "tier": "functional"},
+            "shade": {"vn": "Bóng râm mát", "cefr": "B1", "tier": "functional"},
+            "bark": {"vn": "Lớp vỏ cây", "cefr": "B2", "tier": "micro"},
+            "root": {"vn": "Rễ cây", "cefr": "A2", "tier": "functional"},
+            "foliage": {"vn": "Tán lá xum xuê", "cefr": "B2", "tier": "functional"}
+        }
+    },
+    "building": {
+        "vn_name": "Tòa nhà / Công trình kiến trúc",
+        "cefr": "A2",
+        "domain": "scenes",
+        "parts": {
+            "wall": {"vn": "Bức tường", "cefr": "A1", "tier": "functional"},
+            "window": {"vn": "Cửa sổ", "cefr": "A1", "tier": "functional"},
+            "door": {"vn": "Cửa ra vào", "cefr": "A1", "tier": "functional"},
+            "roof": {"vn": "Mái nhà", "cefr": "A2", "tier": "functional"},
+            "balcony": {"vn": "Ban công", "cefr": "B1", "tier": "functional"},
+            "facade": {"vn": "Mặt tiền tòa nhà", "cefr": "B2", "tier": "functional"},
+            "awning": {"vn": "Mái hiên / Mái che", "cefr": "B2", "tier": "functional"}
+        }
+    },
+    "street": {
+        "vn_name": "Đường phố / Con ngõ",
+        "cefr": "A2",
+        "domain": "scenes",
+        "parts": {
+            "sidewalk": {"vn": "Vỉa hè người đi bộ", "cefr": "A2", "tier": "functional"},
+            "pavement": {"vn": "Mặt đường lát đá", "cefr": "B1", "tier": "functional"},
+            "roadway": {"vn": "Lòng đường xe chạy", "cefr": "B1", "tier": "functional"},
+            "curb": {"vn": "Bờ vỉa hè", "cefr": "B2", "tier": "micro"},
+            "streetlight": {"vn": "Đèn đường", "cefr": "B1", "tier": "functional"},
+            "alley": {"vn": "Con ngõ nhỏ", "cefr": "B1", "tier": "functional"},
+            "crosswalk": {"vn": "Vạch sang đường", "cefr": "B1", "tier": "functional"}
         }
     }
 }
@@ -369,6 +696,8 @@ def lookup_forest_word(word_query: str) -> Optional[Dict[str, Any]]:
         entry = flat[clean]
         cefr_val = (entry.get("cefr") or "B1").upper()
         ipa_val = entry.get("ipa", "")
+        if not ipa_val or "*" in ipa_val or ipa_val.strip('/') == clean:
+            ipa_val = get_english_ipa(clean)
         vn_phonetic = entry.get("vn_phonetic") or get_vietnamese_phonetic(clean, ipa_val)
         return {
             "word": clean,
@@ -451,14 +780,67 @@ def get_part_info(part_word: str, parent_obj: Optional[str] = None, domain: Opti
     """
     clean_word = (part_word or "").strip().lower()
 
-    # 1. Tìm trong Rừng phân cấp 5.830 từ vựng (Dynamic Taxonomy Forest)
-    forest_entry = lookup_forest_word(clean_word)
-    if forest_entry:
-        if domain:
-            forest_entry["domain"] = domain
-        return forest_entry
+    # 1. Ưu tiên tra cứu trong OBJECT_PARTS_TAXONOMY (Nghĩa tiếng Việt chuẩn mực, chi tiết con người biên soạn)
+    if parent_obj and parent_obj in OBJECT_PARTS_TAXONOMY:
+        parts_dict = OBJECT_PARTS_TAXONOMY[parent_obj].get("parts", {})
+        if clean_word in parts_dict:
+            p_data = parts_dict[clean_word]
+            cefr = p_data.get("cefr", "B1").upper()
+            tier = p_data.get("tier", "functional")
+            ent_domain = OBJECT_PARTS_TAXONOMY[parent_obj].get("domain", domain or "objects")
+            vn_meaning = p_data.get("vn", "Chi tiết nhận diện")
+            phonetic_ipa = get_english_ipa(clean_word)
+            vn_phonetic = get_vietnamese_phonetic(clean_word, phonetic_ipa)
+            return {
+                "word": clean_word,
+                "display_name": clean_word.capitalize(),
+                "ipa": phonetic_ipa,
+                "vn_phonetic": vn_phonetic,
+                "meaning": vn_meaning,
+                "cefr": cefr,
+                "tier": tier,
+                "domain": ent_domain,
+                "level_tier": "basic" if cefr in ["A1", "A2"] else "advanced"
+            }
+    else:
+        for obj, obj_data in OBJECT_PARTS_TAXONOMY.items():
+            if clean_word == obj:
+                cefr = obj_data.get("cefr", "A1").upper()
+                ent_domain = obj_data.get("domain", domain or "objects")
+                vn_meaning = obj_data.get("vn_name", "Vật thể nhận diện")
+                phonetic_ipa = get_english_ipa(clean_word)
+                vn_phonetic = get_vietnamese_phonetic(clean_word, phonetic_ipa)
+                return {
+                    "word": clean_word,
+                    "display_name": clean_word.capitalize(),
+                    "ipa": phonetic_ipa,
+                    "vn_phonetic": vn_phonetic,
+                    "meaning": vn_meaning,
+                    "cefr": cefr,
+                    "tier": "macro",
+                    "domain": ent_domain,
+                    "level_tier": "basic" if cefr in ["A1", "A2"] else "advanced"
+                }
+            if clean_word in obj_data.get("parts", {}):
+                p_data = obj_data["parts"][clean_word]
+                cefr = p_data.get("cefr", "B1").upper()
+                ent_domain = obj_data.get("domain", domain or "objects")
+                vn_meaning = p_data.get("vn", "Chi tiết nhận diện")
+                phonetic_ipa = get_english_ipa(clean_word)
+                vn_phonetic = get_vietnamese_phonetic(clean_word, phonetic_ipa)
+                return {
+                    "word": clean_word,
+                    "display_name": clean_word.capitalize(),
+                    "ipa": phonetic_ipa,
+                    "vn_phonetic": vn_phonetic,
+                    "meaning": vn_meaning,
+                    "cefr": cefr,
+                    "tier": p_data.get("tier", "functional"),
+                    "domain": ent_domain,
+                    "level_tier": "basic" if cefr in ["A1", "A2"] else "advanced"
+                }
 
-    # 2. Tìm trực tiếp trong Registry 1.000+ từ vựng Omni
+    # 2. Tìm trong Registry 1.000+ từ vựng Omni
     registry = get_omni_registry()
     oxford = get_oxford_dict()
 
@@ -467,6 +849,8 @@ def get_part_info(part_word: str, parent_obj: Optional[str] = None, domain: Opti
         cefr = entry.get("cefr") or oxford.get(clean_word, "B1")
         cefr_upper = cefr.upper()
         ipa_val = entry.get("ipa", "")
+        if not ipa_val or "*" in ipa_val or ipa_val.strip('/') == clean_word:
+            ipa_val = get_english_ipa(clean_word)
         vn_phonetic = entry.get("vn_phonetic") or get_vietnamese_phonetic(clean_word, ipa_val)
         return {
             "word": clean_word,
@@ -479,6 +863,13 @@ def get_part_info(part_word: str, parent_obj: Optional[str] = None, domain: Opti
             "domain": entry.get("domain", domain or "objects"),
             "level_tier": "basic" if cefr_upper in ["A1", "A2"] else "advanced"
         }
+
+    # 3. Tìm trong Rừng phân cấp 5.830 từ vựng (Dynamic Taxonomy Forest)
+    forest_entry = lookup_forest_word(clean_word)
+    if forest_entry:
+        if domain:
+            forest_entry["domain"] = domain
+        return forest_entry
 
     # 3. Tìm trong OBJECT_PARTS_TAXONOMY (Nếu có cha hoặc là đồ vật chính)
     vn_meaning = "Chi tiết nhận diện"
@@ -509,13 +900,7 @@ def get_part_info(part_word: str, parent_obj: Optional[str] = None, domain: Opti
                 break
 
     # 4. Sinh phiên âm IPA & phiên âm tiếng Việt nếu chưa có
-    phonetic_ipa = ""
-    if ipa is not None:
-        try:
-            phonetic_ipa = f"/{ipa.convert(clean_word)}/"
-        except Exception:
-            phonetic_ipa = ""
-
+    phonetic_ipa = get_english_ipa(clean_word)
     vn_phonetic = get_vietnamese_phonetic(clean_word, phonetic_ipa)
     cefr_upper = cefr.upper()
     level_tier = "basic" if cefr_upper in ["A1", "A2"] else "advanced"
@@ -592,26 +977,42 @@ def build_candidate_queries(
         return target_words[:32]
 
     # 4. Chế độ TOÀN CẢNH (Universal Open-World: domain="all"):
-    # Chọn lọc cân bằng giữa các miền thực thể cốt lõi đời sống & học tập
-    # Đặc biệt bổ sung đồ ăn, ẩm thực, bàn tiệc, công nghệ, vật nuôi
-    selected_queries: List[str] = [
-        # Trái cây & Nông sản tươi (Fresh Fruits & Produce)
-        "grapes", "grape", "fruit", "apple", "banana",
-        # Ẩm thực & Bàn ăn (Culinary & Dining)
-        "burger", "dish", "plate", "wine glass", "wine", "food", "bread",
-        # Công nghệ & Dụng cụ học tập (Tech & Study)
-        "laptop", "phone", "backpack", "book", "cup", "bottle",
-        # Sinh vật & Thú cưng (Living Creatures)
-        "cat", "dog", "person", "plant", "bird",
-        # Đồ dùng gia đình & Bàn ghế (Furniture & Objects)
-        "chair", "tablecloth", "desk",
-        # Khung cảnh không gian (Scenes)
-        "dining room", "cafe", "classroom", "office", "living room", "street", "park",
-        # Môi trường & Ánh sáng (Environment)
-        "sunlight", "window", "lamp", "shadow"
-    ]
-
-    return selected_queries[:36]
+    # Chọn lọc cân bằng theo mức độ chi tiết (granularity):
+    if granularity in ["micro", "deep"]:
+        # Chế độ Vi mô: Ưu tiên tối đa các chi tiết, linh kiện, bộ phận con và giải phẫu vi mô
+        selected_queries: List[str] = [
+            "thorn", "spike", "flesh", "pulp", "rind", "husk", "stem", "seed", "peel", "segment",
+            "eggshell", "egg shell", "yolk", "egg white",
+            "whisker", "paw", "claw", "fur", "snout", "ear", "tail",
+            "wheel", "tire", "spoke", "handlebar", "pedal", "zipper", "strap", "buckle",
+            "keyboard", "screen", "trackpad", "key", "leaf", "bark", "branch", "petal"
+        ]
+        return selected_queries[:32]
+    elif granularity == "macro":
+        # Chế độ Vĩ mô: Nhận diện thực thể nguyên khối
+        selected_queries: List[str] = [
+            "enoki mushroom", "mushroom", "vegetable", "vegetables",
+            "egg", "boiled egg", "bread", "burger", "dish",
+            "fruit", "grapes", "apple", "banana", "durian",
+            "tree", "plant", "mountain", "sky",
+            "motorcycle", "motorbike", "bicycle", "car",
+            "laptop", "backpack", "chair", "desk",
+            "cat", "dog", "building", "street"
+        ]
+        return selected_queries[:32]
+    else: # "all"
+        # Chế độ Toàn diện: Kết hợp cân bằng giữa thực thể chính và các bộ phận con đặc trưng
+        selected_queries: List[str] = [
+            "enoki mushroom", "mushroom", "vegetable",
+            "egg", "boiled egg", "eggshell", "yolk", "egg white",
+            "fruit", "grapes", "apple", "durian", "thorn", "flesh", "stem",
+            "tree", "leaf", "plant", "canopy",
+            "motorcycle", "wheel", "handlebar", "car", "bicycle",
+            "laptop", "screen", "keyboard", "backpack", "zipper",
+            "dish", "burger", "bread",
+            "cat", "dog", "building", "street"
+        ]
+        return selected_queries[:32]
 
 
 # =========================================================================
@@ -619,24 +1020,85 @@ def build_candidate_queries(
 # Tự động mở rộng từ 1 thực thể chính thành 15-22 từ vựng sinh động, đa cấp độ CEFR
 # =========================================================================
 SEMANTIC_CLUSTERS: Dict[str, Dict[str, Any]] = {
-    "fruits_nature": {
-        "keywords": ["grapes", "grape", "fruit", "cluster", "vine", "berry", "apple", "banana", "orange", "fresh fruit"],
-        "display_topic": "Hoa quả tươi & Trái cây",
+    "mushrooms_vegetables": {
+        "keywords": [
+            "mushroom", "mushrooms", "enoki", "enoki mushroom", "fungus",
+            "vegetable", "vegetables", "produce", "broccoli", "carrot", "cucumber", "cabbage", "lettuce", "tomato"
+        ],
+        "display_topic": "Nấm tươi & Rau củ hữu cơ",
         "words": [
-            {"word": "grapes", "ipa": "/ɡreɪps/", "vn": "Chùm nho tươi", "cefr": "A2", "tier": "macro", "domain": "creatures"},
-            {"word": "grape", "ipa": "/ɡreɪp/", "vn": "Quả nho", "cefr": "A2", "tier": "functional", "domain": "creatures"},
+            {"word": "enoki mushroom", "ipa": "/eˈnoʊki ˈmʌʃruːm/", "vn": "Nấm kim châm", "cefr": "B1", "tier": "macro", "domain": "creatures"},
+            {"word": "mushroom", "ipa": "/ˈmʌʃruːm/", "vn": "Cây nấm tươi", "cefr": "A2", "tier": "macro", "domain": "creatures"},
+            {"word": "mushrooms", "ipa": "/ˈmʌʃruːmz/", "vn": "Nấm ăn", "cefr": "A2", "tier": "macro", "domain": "creatures"},
+            {"word": "vegetables", "ipa": "/ˈvedʒtəblz/", "vn": "Rau củ quả tươi", "cefr": "A1", "tier": "macro", "domain": "creatures"},
+            {"word": "vegetable", "ipa": "/ˈvedʒtəbl/", "vn": "Rau củ", "cefr": "A1", "tier": "macro", "domain": "creatures"},
+            {"word": "stem", "ipa": "/stem/", "vn": "Thân nấm / Cuống rau", "cefr": "B1", "tier": "micro", "domain": "creatures"},
+            {"word": "cap", "ipa": "/kæp/", "vn": "Mũ nấm", "cefr": "B1", "tier": "functional", "domain": "creatures"},
+            {"word": "fresh", "ipa": "/freʃ/", "vn": "Tươi sạch tự nhiên", "cefr": "A1", "tier": "functional", "domain": "environment"},
+            {"word": "organic", "ipa": "/ɔːrˈɡænɪk/", "vn": "Hữu cơ an toàn", "cefr": "B2", "tier": "functional", "domain": "environment"},
+            {"word": "edible", "ipa": "/ˈedəbl/", "vn": "Ăn được / Dùng làm thực phẩm", "cefr": "B2", "tier": "functional", "domain": "creatures"},
+            {"word": "bundle", "ipa": "/ˈbʌndl/", "vn": "Bó nấm / Túi nấm", "cefr": "B1", "tier": "functional", "domain": "objects"},
+            {"word": "nutrition", "ipa": "/nuːˈtrɪʃn/", "vn": "Dinh dưỡng", "cefr": "B2", "tier": "functional", "domain": "scenes"}
+        ]
+    },
+    "mountain_nature": {
+        "keywords": [
+            "mountain", "mountain range", "peak", "valley", "cliff", "rock", "ridge",
+            "slope", "summit", "landscape", "nature", "scenery", "sky", "cloud", "outdoor", "forest", "hill"
+        ],
+        "display_topic": "Núi non & Phong cảnh Thiên nhiên",
+        "words": [
+            {"word": "mountain", "ipa": "/ˈmaʊntn/", "vn": "Ngọn núi cao", "cefr": "A1", "tier": "macro", "domain": "scenes"},
+            {"word": "mountain range", "ipa": "/ˈmaʊntn reɪndʒ/", "vn": "Dãy núi trùng điệp", "cefr": "B1", "tier": "macro", "domain": "scenes"},
+            {"word": "peak", "ipa": "/piːk/", "vn": "Đỉnh núi nhọn", "cefr": "B1", "tier": "functional", "domain": "scenes"},
+            {"word": "summit", "ipa": "/ˈsʌmɪt/", "vn": "Đỉnh cao nhất / Chóp núi", "cefr": "B2", "tier": "functional", "domain": "scenes"},
+            {"word": "slope", "ipa": "/sləʊp/", "vn": "Sườn dốc núi", "cefr": "B1", "tier": "functional", "domain": "scenes"},
+            {"word": "cliff", "ipa": "/klɪf/", "vn": "Vách đá dựng đứng", "cefr": "B1", "tier": "functional", "domain": "scenes"},
+            {"word": "rock", "ipa": "/rɒk/", "vn": "Khối đá / Mỏm đá", "cefr": "A1", "tier": "functional", "domain": "objects"},
+            {"word": "valley", "ipa": "/ˈvæli/", "vn": "Thung lũng sâu", "cefr": "A2", "tier": "functional", "domain": "scenes"},
+            {"word": "ridge", "ipa": "/rɪdʒ/", "vn": "Sống núi / Rặng đá", "cefr": "B2", "tier": "micro", "domain": "scenes"},
+            {"word": "sky", "ipa": "/skaɪ/", "vn": "Bầu trời bao la", "cefr": "A1", "tier": "macro", "domain": "environment"},
+            {"word": "cloud", "ipa": "/klaʊd/", "vn": "Đám mây trắng", "cefr": "A1", "tier": "macro", "domain": "environment"},
+            {"word": "landscape", "ipa": "/ˈlændskeɪp/", "vn": "Toàn cảnh phong cảnh", "cefr": "B1", "tier": "functional", "domain": "scenes"},
+            {"word": "scenery", "ipa": "/ˈsiːnəri/", "vn": "Khung cảnh thiên nhiên", "cefr": "A2", "tier": "functional", "domain": "scenes"},
+            {"word": "majestic", "ipa": "/məˈdʒestɪk/", "vn": "Hùng vĩ tráng lệ", "cefr": "B2", "tier": "functional", "domain": "scenes"},
+            {"word": "steep", "ipa": "/stiːp/", "vn": "Dốc đứng hiểm trở", "cefr": "B1", "tier": "functional", "domain": "scenes"},
+            {"word": "nature", "ipa": "/ˈneɪtʃər/", "vn": "Thiên nhiên tươi đẹp", "cefr": "A1", "tier": "macro", "domain": "environment"},
+            {"word": "vast", "ipa": "/væst/", "vn": "Bao la bát ngát", "cefr": "B2", "tier": "functional", "domain": "environment"},
+            {"word": "wild", "ipa": "/waɪld/", "vn": "Hoang dã khoáng đạt", "cefr": "B1", "tier": "functional", "domain": "environment"}
+        ]
+    },
+    "fruits_nature": {
+        "keywords": [
+            "durian", "fruit", "grapes", "grape", "cluster", "vine", "berry", "apple", "banana", "orange", "fresh fruit",
+            "custard apple", "sugar apple", "soursop", "mango", "watermelon", "seed", "flesh", "pulp", "skin", "peel",
+            "thorn", "spike", "rind", "husk"
+        ],
+        "display_topic": "Hoa quả tươi & Trái cây nhiệt đới",
+        "words": [
+            {"word": "durian", "ipa": "/ˈdʊəriən/", "vn": "Quả sầu riêng", "cefr": "B1", "tier": "macro", "domain": "creatures"},
             {"word": "fruit", "ipa": "/fruːt/", "vn": "Trái cây tươi", "cefr": "A1", "tier": "macro", "domain": "creatures"},
-            {"word": "cluster", "ipa": "/ˈklʌstər/", "vn": "Chùm quả", "cefr": "B1", "tier": "macro", "domain": "creatures"},
-            {"word": "vine", "ipa": "/vaɪn/", "vn": "Cành nhánh nho", "cefr": "B1", "tier": "functional", "domain": "creatures"},
-            {"word": "stem", "ipa": "/stem/", "vn": "Cuống quả nho", "cefr": "B1", "tier": "micro", "domain": "creatures"},
-            {"word": "leaf", "ipa": "/liːf/", "vn": "Lá cây tươi", "cefr": "A1", "tier": "functional", "domain": "creatures"},
+            {"word": "thorn", "ipa": "/θɔːrn/", "vn": "Gai nhọn sắc", "cefr": "B2", "tier": "micro", "domain": "creatures"},
+            {"word": "spike", "ipa": "/spaɪk/", "vn": "Gai nhọn cứng", "cefr": "B2", "tier": "micro", "domain": "creatures"},
+            {"word": "flesh", "ipa": "/fleʃ/", "vn": "Cơm quả / Thịt quả vàng ngậy", "cefr": "B1", "tier": "functional", "domain": "creatures"},
+            {"word": "pulp", "ipa": "/pʌlp/", "vn": "Phần thịt mọng nước / múi quả", "cefr": "B1", "tier": "functional", "domain": "creatures"},
+            {"word": "rind", "ipa": "/raɪnd/", "vn": "Lớp vỏ quả dày", "cefr": "B2", "tier": "functional", "domain": "creatures"},
+            {"word": "husk", "ipa": "/hʌsk/", "vn": "Vỏ quả cứng", "cefr": "B2", "tier": "functional", "domain": "creatures"},
+            {"word": "stem", "ipa": "/stem/", "vn": "Cuống quả chắc khỏe", "cefr": "B1", "tier": "micro", "domain": "creatures"},
+            {"word": "sugar apple", "ipa": "/ˈʃʊɡ.ər ˌæp.əl/", "vn": "Quả na / Mãng cầu ta", "cefr": "B1", "tier": "macro", "domain": "creatures"},
+            {"word": "custard apple", "ipa": "/ˈkʌs.təd ˌæp.əl/", "vn": "Quả na chín ngọt", "cefr": "B1", "tier": "macro", "domain": "creatures"},
+            {"word": "soursop", "ipa": "/ˈsaʊə.sɒp/", "vn": "Quả mãng cầu xiêm", "cefr": "B2", "tier": "macro", "domain": "creatures"},
+            {"word": "grapes", "ipa": "/ɡreɪps/", "vn": "Chùm nho tươi", "cefr": "A2", "tier": "macro", "domain": "creatures"},
+            {"word": "seed", "ipa": "/siːd/", "vn": "Hạt quả", "cefr": "A2", "tier": "micro", "domain": "creatures"},
+            {"word": "skin", "ipa": "/skɪn/", "vn": "Lớp vỏ quả", "cefr": "A2", "tier": "functional", "domain": "creatures"},
             {"word": "sweet", "ipa": "/swiːt/", "vn": "Ngọt ngào thanh mát", "cefr": "A1", "tier": "functional", "domain": "scenes"},
             {"word": "juicy", "ipa": "/ˈdʒuːsi/", "vn": "Mọng nước thơm ngon", "cefr": "B1", "tier": "functional", "domain": "creatures"},
             {"word": "fresh", "ipa": "/freʃ/", "vn": "Tươi sạch tự nhiên", "cefr": "A2", "tier": "functional", "domain": "environment"},
             {"word": "ripe", "ipa": "/raɪp/", "vn": "Chín mọng", "cefr": "B1", "tier": "functional", "domain": "creatures"},
             {"word": "harvest", "ipa": "/ˈhɑːrvɪst/", "vn": "Mùa thu hoạch quả", "cefr": "B1", "tier": "functional", "domain": "scenes"},
-            {"word": "berry", "ipa": "/ˈberi/", "vn": "Quả mọng", "cefr": "A2", "tier": "functional", "domain": "creatures"},
-            {"word": "organic", "ipa": "/ɔːrˈɡænɪk/", "vn": "Hữu cơ an lành", "cefr": "B2", "tier": "functional", "domain": "environment"},
+            {"word": "leaf", "ipa": "/liːf/", "vn": "Lá cây tươi", "cefr": "A1", "tier": "functional", "domain": "creatures"},
+            {"word": "creamy", "ipa": "/ˈkriːmi/", "vn": "Béo ngậy thơm ngon", "cefr": "B1", "tier": "functional", "domain": "scenes"},
+            {"word": "aroma", "ipa": "/əˈroʊmə/", "vn": "Hương thơm nồng nàn", "cefr": "B2", "tier": "functional", "domain": "scenes"},
             {"word": "nutritious", "ipa": "/nuːˈtrɪʃəs/", "vn": "Giàu dinh dưỡng", "cefr": "B2", "tier": "functional", "domain": "scenes"}
         ]
     },
@@ -764,6 +1226,59 @@ SEMANTIC_CLUSTERS: Dict[str, Dict[str, Any]] = {
             {"word": "bloom", "ipa": "/bluːm/", "vn": "Khoe sắc nở hoa", "cefr": "B1", "tier": "functional", "domain": "creatures"},
             {"word": "peaceful", "ipa": "/ˈpiːsfəl/", "vn": "Thanh bình yên ả", "cefr": "B1", "tier": "functional", "domain": "scenes"}
         ]
+    },
+    "motorcycle_street": {
+        "keywords": ["motorcycle", "motorbike", "scooter", "bike", "bicycle", "helmet", "vehicle", "ride", "park"],
+        "display_topic": "Xe Máy & Phương Tiện Đường Phố",
+        "words": [
+            {"word": "motorcycle", "ipa": "/ˈmoʊtərˌsaɪkəl/", "vn": "Xe máy / Xe mô tô", "cefr": "A2", "tier": "macro", "domain": "objects"},
+            {"word": "scooter", "ipa": "/ˈskuːtər/", "vn": "Xe tay ga", "cefr": "B1", "tier": "macro", "domain": "objects"},
+            {"word": "handlebar", "ipa": "/ˈhændl.bɑːr/", "vn": "Tay lái / Ghi-đông", "cefr": "B1", "tier": "functional", "domain": "objects"},
+            {"word": "wheel", "ipa": "/wiːl/", "vn": "Bánh xe", "cefr": "A2", "tier": "functional", "domain": "objects"},
+            {"word": "tire", "ipa": "/ˈtaɪər/", "vn": "Lốp xe", "cefr": "B1", "tier": "functional", "domain": "objects"},
+            {"word": "helmet", "ipa": "/ˈhel.mɪt/", "vn": "Mũ bảo hiểm", "cefr": "A2", "tier": "functional", "domain": "objects"},
+            {"word": "mirror", "ipa": "/ˈmɪr.ər/", "vn": "Gương chiếu hậu", "cefr": "A2", "tier": "functional", "domain": "objects"},
+            {"word": "seat", "ipa": "/siːt/", "vn": "Yên xe ngồi", "cefr": "A2", "tier": "functional", "domain": "objects"},
+            {"word": "exhaust pipe", "ipa": "/ɪɡˈzɔːst paɪp/", "vn": "Ống xả / Bô xe", "cefr": "B2", "tier": "functional", "domain": "objects"},
+            {"word": "kickstand", "ipa": "/ˈkɪk.stænd/", "vn": "Chân chống xe", "cefr": "B2", "tier": "micro", "domain": "objects"},
+            {"word": "license plate", "ipa": "/ˈlaɪ.səns pleɪt/", "vn": "Biển số xe", "cefr": "B1", "tier": "micro", "domain": "objects"},
+            {"word": "headlight", "ipa": "/ˈhed.laɪt/", "vn": "Đèn pha xe", "cefr": "B1", "tier": "functional", "domain": "objects"},
+            {"word": "engine", "ipa": "/ˈen.dʒɪn/", "vn": "Động cơ máy", "cefr": "B1", "tier": "functional", "domain": "objects"},
+            {"word": "park", "ipa": "/pɑːrk/", "vn": "Đỗ xe / Dừng xe", "cefr": "A1", "tier": "functional", "domain": "scenes"},
+            {"word": "ride", "ipa": "/raɪd/", "vn": "Lái xe / Chạy xe", "cefr": "A1", "tier": "functional", "domain": "scenes"}
+        ]
+    },
+    "tree_nature": {
+        "keywords": ["tree", "canopy", "branch", "foliage", "leaf", "shade", "trunk", "bark"],
+        "display_topic": "Tán Cây Xanh & Bóng Râm",
+        "words": [
+            {"word": "tree", "ipa": "/triː/", "vn": "Cây cối", "cefr": "A1", "tier": "macro", "domain": "creatures"},
+            {"word": "canopy", "ipa": "/ˈkæn.ə.pi/", "vn": "Vòm tán lá che mát", "cefr": "B2", "tier": "functional", "domain": "creatures"},
+            {"word": "shade", "ipa": "/ʃeɪd/", "vn": "Bóng râm mát rượi", "cefr": "B1", "tier": "functional", "domain": "environment"},
+            {"word": "branch", "ipa": "/bræntʃ/", "vn": "Cành cây", "cefr": "B1", "tier": "functional", "domain": "creatures"},
+            {"word": "leaf", "ipa": "/liːf/", "vn": "Lá cây xanh", "cefr": "A1", "tier": "functional", "domain": "creatures"},
+            {"word": "foliage", "ipa": "/ˈfoʊ.li.ɪdʒ/", "vn": "Tán lá xum xuê", "cefr": "B2", "tier": "functional", "domain": "creatures"},
+            {"word": "trunk", "ipa": "/trʌŋk/", "vn": "Thân cây gỗ", "cefr": "B1", "tier": "functional", "domain": "creatures"},
+            {"word": "breeze", "ipa": "/briːz/", "vn": "Làn gió mát lành", "cefr": "B1", "tier": "functional", "domain": "environment"},
+            {"word": "cool", "ipa": "/kuːl/", "vn": "Mát mẻ dễ chịu", "cefr": "A1", "tier": "functional", "domain": "environment"},
+            {"word": "greenery", "ipa": "/ˈɡriː.nər.i/", "vn": "Cây cỏ xanh tươi", "cefr": "B2", "tier": "functional", "domain": "scenes"}
+        ]
+    },
+    "urban_street": {
+        "keywords": ["street", "alley", "road", "building", "house", "sidewalk", "pavement", "wall", "awning"],
+        "display_topic": "Đường Phố & Ngõ Hẻm Đô Thị",
+        "words": [
+            {"word": "street", "ipa": "/striːt/", "vn": "Đường phố", "cefr": "A1", "tier": "macro", "domain": "scenes"},
+            {"word": "alley", "ipa": "/ˈæl.i/", "vn": "Con ngõ nhỏ / Hẻm", "cefr": "B1", "tier": "macro", "domain": "scenes"},
+            {"word": "building", "ipa": "/ˈbɪl.dɪŋ/", "vn": "Tòa nhà / Nhà cửa", "cefr": "A2", "tier": "macro", "domain": "scenes"},
+            {"word": "sidewalk", "ipa": "/ˈsaɪd.wɑːk/", "vn": "Vỉa hè người đi bộ", "cefr": "A2", "tier": "functional", "domain": "scenes"},
+            {"word": "pavement", "ipa": "/ˈpeɪv.mənt/", "vn": "Mặt đường lát gạch", "cefr": "B1", "tier": "functional", "domain": "scenes"},
+            {"word": "road", "ipa": "/roʊd/", "vn": "Con đường", "cefr": "A1", "tier": "functional", "domain": "scenes"},
+            {"word": "awning", "ipa": "/ˈɔː.nɪŋ/", "vn": "Mái hiên che nắng", "cefr": "B2", "tier": "functional", "domain": "objects"},
+            {"word": "wall", "ipa": "/wɔːl/", "vn": "Bức tường", "cefr": "A1", "tier": "functional", "domain": "objects"},
+            {"word": "quiet", "ipa": "/ˈkwaɪ.ət/", "vn": "Yên tĩnh thanh bình", "cefr": "A2", "tier": "functional", "domain": "environment"},
+            {"word": "neighbourhood", "ipa": "/ˈneɪ.bər.hʊd/", "vn": "Khu dân cư phố xá", "cefr": "B1", "tier": "functional", "domain": "scenes"}
+        ]
     }
 }
 
@@ -790,16 +1305,31 @@ def get_associated_vocabulary(primary_word: str, detected_parts: Optional[List[D
             max_score = match_count
             best_cluster = c_data
 
-    # Mặc định rơi vào food_dining nếu có từ liên quan đến món ăn/bàn ăn, hoặc tech nếu có laptop
+    # Phân loại theo từ vựng ngữ cảnh thực tế (KHÔNG BAO GIỜ gán mặc định sang burger!)
     if not best_cluster:
-        if any(w in ["food", "dish", "plate", "wine", "meat", "bread", "burger"] for w in all_context_words):
+        fruit_kw = ["grapes", "grape", "fruit", "sugar apple", "custard apple", "soursop", "seed", "flesh", "pulp", "skin", "peel", "berry", "apple", "banana", "mango", "watermelon", "orange"]
+        if any(w in fruit_kw for w in all_context_words):
+            best_cluster = SEMANTIC_CLUSTERS["fruits_nature"]
+        elif any(w in ["motorcycle", "motorbike", "scooter", "bike", "bicycle", "helmet"] for w in all_context_words):
+            best_cluster = SEMANTIC_CLUSTERS["motorcycle_street"]
+        elif any(w in ["tree", "canopy", "shade", "branch", "foliage", "leaf", "plant"] for w in all_context_words):
+            best_cluster = SEMANTIC_CLUSTERS["tree_nature"]
+        elif any(w in ["street", "alley", "road", "building", "sidewalk", "house", "pavement", "wall", "awning"] for w in all_context_words):
+            best_cluster = SEMANTIC_CLUSTERS["urban_street"]
+        elif any(w in ["food", "dish", "plate", "wine", "meat", "bread", "burger", "meal", "soup", "noodle", "rice", "cheese", "sauce"] for w in all_context_words):
             best_cluster = SEMANTIC_CLUSTERS["food_dining"]
         elif any(w in ["cat", "kitten", "pet"] for w in all_context_words):
             best_cluster = SEMANTIC_CLUSTERS["creature_cat"]
         elif any(w in ["dog", "puppy"] for w in all_context_words):
             best_cluster = SEMANTIC_CLUSTERS["creature_dog"]
+        elif any(w in ["laptop", "computer", "keyboard", "screen", "monitor", "mouse", "desk", "phone", "backpack", "book", "pen"] for w in all_context_words):
+            best_cluster = SEMANTIC_CLUSTERS["tech_workspace"]
+        elif any(w in ["coffee", "cup", "mug", "tea", "drink"] for w in all_context_words):
+            best_cluster = SEMANTIC_CLUSTERS["cafe_beverage"]
         else:
-            best_cluster = SEMANTIC_CLUSTERS.get("food_dining")
+            # Nếu KHÔNG CÓ BẤT KỲ từ ngữ cảnh nào hoặc chưa phát hiện vật thể:
+            # TUYỆT ĐỐI KHÔNG gán mặc định sang burger! Trả về rỗng để không gây sai lệch dữ liệu!
+            return []
 
     if not best_cluster:
         return []
@@ -853,4 +1383,134 @@ def get_associated_vocabulary(primary_word: str, detected_parts: Optional[List[D
             })
 
     return results
+
+
+# =========================================================================
+# 6. HỆ THỐNG SINH TỪ VỰNG PHÂN CẤP THEO TỪNG VẬT THỂ GÁN NHÃN (PHẦN XVI.4)
+# =========================================================================
+def expand_object_lexicon(entity_name: str, count: int = 5) -> List[Dict[str, Any]]:
+    """
+    Sinh chùm từ vựng chuyên sâu (3, 5, hoặc 8 từ) theo từng vật thể được gán nhãn [1..20].
+    Kết hợp giữa:
+    1. Bộ phận cấu thành / giải phẫu học (Anatomy / Functional Parts)
+    2. Thuộc tính & chất liệu trực quan (Materials / Attributes)
+    3. Hành vi, phụ kiện & tương tác đặc trưng (Actions / Accessories)
+    Chuẩn hóa CEFR (A1-B2), phiên âm IPA và bản dịch tiếng Việt chuẩn xác.
+    """
+    clean_entity = (entity_name or "").strip().lower()
+    count = max(1, min(20, int(count or 5)))
+
+    # Ánh xạ thực thể đồng nghĩa
+    alias_map = {
+        "motorbike": "motorcycle",
+        "scooter": "motorcycle",
+        "bike": "bicycle",
+        "house": "building",
+        "plant": "tree",
+        "road": "street",
+        "alley": "street",
+        "car": "objects"
+    }
+    canonical_entity = alias_map.get(clean_entity, clean_entity)
+
+    results: List[Dict[str, Any]] = []
+    seen = {clean_entity, canonical_entity}
+
+    # 1. Thu thập từ OBJECT_PARTS_TAXONOMY
+    tax_source = None
+    if clean_entity in OBJECT_PARTS_TAXONOMY:
+        tax_source = OBJECT_PARTS_TAXONOMY[clean_entity]
+    elif canonical_entity in OBJECT_PARTS_TAXONOMY:
+        tax_source = OBJECT_PARTS_TAXONOMY[canonical_entity]
+
+    if tax_source:
+        parts_dict = tax_source.get("parts", {})
+        for p_word, p_info in parts_dict.items():
+            pw_clean = p_word.lower()
+            if pw_clean not in seen:
+                seen.add(pw_clean)
+                ipa_str = get_english_ipa(pw_clean)
+                vn_phon = get_vietnamese_phonetic(pw_clean, ipa_str)
+                cefr_val = p_info.get("cefr", "B1").upper()
+                results.append({
+                    "word": pw_clean,
+                    "display_name": pw_clean.capitalize(),
+                    "meaning": p_info.get("vn", "Chi tiết vật thể"),
+                    "cefr": cefr_val,
+                    "ipa": ipa_str,
+                    "vn_phonetic": vn_phon,
+                    "tier": p_info.get("tier", "functional"),
+                    "domain": tax_source.get("domain", "objects"),
+                    "relation": "Bộ phận cấu thành",
+                    "parent_entity": clean_entity,
+                    "level_tier": "basic" if cefr_val in ["A1", "A2"] else "advanced"
+                })
+                if len(results) >= count:
+                    break
+
+    # 2. Thu thập từ SEMANTIC_CLUSTERS nếu còn thiếu
+    if len(results) < count:
+        for c_id, c_data in SEMANTIC_CLUSTERS.items():
+            kws = [k.lower() for k in c_data.get("keywords", [])]
+            if clean_entity in kws or canonical_entity in kws:
+                for w_item in c_data.get("words", []):
+                    w_clean = w_item["word"].lower()
+                    if w_clean not in seen:
+                        seen.add(w_clean)
+                        w_ipa = w_item.get("ipa", "")
+                        if not w_ipa or "*" in w_ipa or w_ipa.strip('/') == w_clean:
+                            w_ipa = get_english_ipa(w_clean)
+                        w_vn_phon = get_vietnamese_phonetic(w_clean, w_ipa)
+                        cefr_val = (w_item.get("cefr") or "B1").upper()
+                        results.append({
+                            "word": w_clean,
+                            "display_name": w_clean.capitalize(),
+                            "meaning": w_item.get("vn", "Từ vựng liên quan"),
+                            "cefr": cefr_val,
+                            "ipa": w_ipa,
+                            "vn_phonetic": w_vn_phon,
+                            "tier": w_item.get("tier", "functional"),
+                            "domain": w_item.get("domain", "objects"),
+                            "relation": "Thuộc tính / Hành vi",
+                            "parent_entity": clean_entity,
+                            "level_tier": "basic" if cefr_val in ["A1", "A2"] else "advanced"
+                        })
+                        if len(results) >= count:
+                            break
+            if len(results) >= count:
+                break
+
+    # 3. Thu thập từ Rừng phân cấp / Flat Registry nếu vẫn còn thiếu
+    if len(results) < count:
+        forest = get_taxonomy_forest()
+        flat_reg = forest.get("flat_registry", {})
+        for w_key, entry in flat_reg.items():
+            if entry.get("parent") == clean_entity or entry.get("parent") == canonical_entity:
+                if w_key not in seen:
+                    seen.add(w_key)
+                    w_ipa = entry.get("ipa", "")
+                    if not w_ipa or "*" in w_ipa or w_ipa.strip('/') == w_key:
+                        w_ipa = get_english_ipa(w_key)
+                    w_vn_phon = entry.get("vn_phonetic") or get_vietnamese_phonetic(w_key, w_ipa)
+                    cefr_val = (entry.get("cefr") or "B1").upper()
+                    results.append({
+                        "word": w_key,
+                        "display_name": w_key.capitalize(),
+                        "meaning": entry.get("meaning", "Chi tiết mở rộng"),
+                        "cefr": cefr_val,
+                        "ipa": w_ipa,
+                        "vn_phonetic": w_vn_phon,
+                        "tier": entry.get("tier", "micro"),
+                        "domain": entry.get("domain", "objects"),
+                        "relation": "Chi tiết chuyên sâu",
+                        "parent_entity": clean_entity,
+                        "level_tier": "basic" if cefr_val in ["A1", "A2"] else "advanced"
+                    })
+                    if len(results) >= count:
+                        break
+                    if len(results) >= count:
+                        break
+
+    return results[:count]
+
 

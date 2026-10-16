@@ -428,9 +428,10 @@ def generate_unit():
         # Fallback an toàn nếu LLM quá tải: Lấy từ có sẵn chưa gán
         user_vocab_ids = db.session.query(UserVocabulary.vocab_id).filter_by(user_id=user_id).all()
         user_vocab_id_set = {r[0] for r in user_vocab_ids}
-        fallback_vocabs = Vocabulary.query.filter(
-            ~Vocabulary.id.in_(user_vocab_id_set) if user_vocab_id_set else True
-        ).limit(10).all()
+        fallback_query = Vocabulary.query
+        if user_vocab_id_set:
+            fallback_query = fallback_query.filter(~Vocabulary.id.in_(user_vocab_id_set))
+        fallback_vocabs = fallback_query.limit(10).all()
         added = 0
         for fv in fallback_vocabs:
             db.session.add(UserVocabulary(user_id=user_id, vocab_id=fv.id, is_unlocked=True))
@@ -503,10 +504,11 @@ def generate_random_unit():
 
     # 2. ƯU TIÊN 1 (SIÊU TỐC CSDL): Tìm Theme có sẵn chứa >= 4 từ chưa mở khớp cấp độ yêu cầu
     base_theme_filters = [
-        ~Vocabulary.id.in_(user_vocab_id_set) if user_vocab_id_set else True,
         Vocabulary.theme != None,
         Vocabulary.theme != ''
     ]
+    if user_vocab_id_set:
+        base_theme_filters.append(~Vocabulary.id.in_(user_vocab_id_set))
     if target_levels:
         base_theme_filters.append(Vocabulary.cefr_level.in_(target_levels))
 
@@ -515,10 +517,9 @@ def generate_random_unit():
 
     if available_db_themes:
         selected_theme = random.choice(available_db_themes)
-        cand_query = Vocabulary.query.filter(
-            Vocabulary.theme == selected_theme,
-            ~Vocabulary.id.in_(user_vocab_id_set) if user_vocab_id_set else True
-        )
+        cand_query = Vocabulary.query.filter(Vocabulary.theme == selected_theme)
+        if user_vocab_id_set:
+            cand_query = cand_query.filter(~Vocabulary.id.in_(user_vocab_id_set))
         if target_levels:
             cand_query = cand_query.filter(Vocabulary.cefr_level.in_(target_levels))
 
@@ -541,9 +542,9 @@ def generate_random_unit():
         }), 200
 
     # 3. ƯU TIÊN 2: Gom các từ chưa học khớp chuẩn cấp độ từ các theme phân mảnh trong CSDL
-    cross_query = Vocabulary.query.filter(
-        ~Vocabulary.id.in_(user_vocab_id_set) if user_vocab_id_set else True
-    )
+    cross_query = Vocabulary.query
+    if user_vocab_id_set:
+        cross_query = cross_query.filter(~Vocabulary.id.in_(user_vocab_id_set))
     if target_levels:
         cross_query = cross_query.filter(Vocabulary.cefr_level.in_(target_levels))
     available_cross_words = cross_query.order_by(func.random()).limit(12).all()
@@ -642,16 +643,17 @@ def generate_random_unit():
         pass
 
     # 5. ƯU TIÊN 4: Fallback an toàn
-    fallback_query = Vocabulary.query.filter(
-        ~Vocabulary.id.in_(user_vocab_id_set) if user_vocab_id_set else True
-    )
+    fallback_query = Vocabulary.query
+    if user_vocab_id_set:
+        fallback_query = fallback_query.filter(~Vocabulary.id.in_(user_vocab_id_set))
     if target_levels:
         fallback_query = fallback_query.filter(Vocabulary.cefr_level.in_(target_levels))
     fallback_vocabs = fallback_query.limit(12).all()
     if not fallback_vocabs:
-        fallback_vocabs = Vocabulary.query.filter(
-            ~Vocabulary.id.in_(user_vocab_id_set) if user_vocab_id_set else True
-        ).limit(12).all()
+        fallback_q2 = Vocabulary.query
+        if user_vocab_id_set:
+            fallback_q2 = fallback_q2.filter(~Vocabulary.id.in_(user_vocab_id_set))
+        fallback_vocabs = fallback_q2.limit(12).all()
 
     added = 0
     fallback_theme = f"UNIT {target_levels[0] if target_levels else 'MIXED'} ESSENTIALS"

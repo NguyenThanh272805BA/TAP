@@ -40,6 +40,8 @@ from app.ml_models.vision_taxonomy import (
     get_taxonomy_forest,
     get_associated_vocabulary
 )
+from app.ml_models.vision_adaptation import adaptation_manager, FewShotVectorCache, REJECTION_THRESHOLD
+
 
 # Đường dẫn thư mục weights local
 MODEL_DIR = os.path.join(os.path.dirname(__file__), 'saved_models', 'owlvit')
@@ -66,6 +68,8 @@ class LocalOwlVitEngine:
 
     def __init__(self, model_dir: Optional[str] = None, lazy: bool = True):
         if getattr(self, '_initialized', False):
+            if not lazy and not self.is_loaded:
+                self.load_model()
             return
 
         self.model_dir = model_dir or (MODEL_DIR if os.path.exists(MODEL_DIR) else DEFAULT_MODEL_ID)
@@ -110,6 +114,14 @@ class LocalOwlVitEngine:
             print(f"[!] [OwlViT Engine] Lỗi khi nạp mô hình: {e}")
             return False
 
+    def extract_image_features(self, image_input: Union[str, Image.Image, np.ndarray]) -> np.ndarray:
+        """Trích xuất vector nhúng đặc trưng toàn cảnh v_img in R^512 trong ~15ms"""
+        if not self.is_loaded:
+            self.load_model()
+        pil_img = self._prepare_image(image_input)
+        return adaptation_manager.extract_image_embedding(self.model, self.processor, pil_img, self.device)
+
+
     @staticmethod
     def _prepare_image(image_input: Union[str, Image.Image, np.ndarray]) -> Image.Image:
         """Chuẩn hóa mọi định dạng ảnh đầu vào (Base64, Numpy OpenCV, PIL) về PIL RGB"""
@@ -134,6 +146,53 @@ class LocalOwlVitEngine:
                 raise ValueError("Định dạng ảnh đầu vào không hợp lệ!")
 
         raise TypeError(f"Kiểu dữ liệu ảnh không được hỗ trợ: {type(image_input)}")
+
+    @staticmethod
+    def _apply_adaptive_preprocessing(pil_img: Image.Image) -> Image.Image:
+        """
+        Đường ống Tiền Xử Lý Ảnh Thích Nghi (Adaptive Computer Vision Preprocessing):
+        1. Đo độ mờ (Blur metric) qua phương sai toán tử Laplace (Laplacian Variance).
+        2. Nếu ảnh bị mờ nét (blur): Áp dụng Unsharp Masking để phục hồi cạnh viền sắc nét.
+        3. Cân bằng sáng thích nghi cục bộ CLAHE trên kênh L (CIELAB) để cứu ảnh ngược sáng / tối.
+        4. Bilateral filter nhẹ để khử nhiễu cảm biến mà vẫn giữ nguyên độ sắc cạnh.
+        """
+        if cv2 is None:
+            return pil_img
+
+        try:
+            np_img = np.array(pil_img)
+            if len(np_img.shape) != 3 or np_img.shape[2] != 3:
+                return pil_img
+
+            # Chuyển RGB sang BGR cho OpenCV
+            bgr = cv2.cvtColor(np_img, cv2.COLOR_RGB2BGR)
+
+            # 1. Đánh giá độ mờ nét bằng phương sai toán tử Laplace
+            gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+            laplacian_var = cv2.Laplacian(gray, cv2.CV_64F).var()
+
+            # 2. Làm sắc nét thích nghi nếu ảnh bị mờ (laplacian_var < 200.0)
+            if laplacian_var < 200.0:
+                gaussian = cv2.GaussianBlur(bgr, (0, 0), sigmaX=1.5)
+                # Unsharp mask: bgr + 0.4 * (bgr - gaussian)
+                bgr = cv2.addWeighted(bgr, 1.4, gaussian, -0.4, 0)
+
+            # 3. Cân bằng sáng thích nghi CLAHE trên kênh L (CIELAB)
+            lab = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB)
+            l_channel, a_channel, b_channel = cv2.split(lab)
+            clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+            cl = clahe.apply(l_channel)
+            merged_lab = cv2.merge((cl, a_channel, b_channel))
+            bgr = cv2.cvtColor(merged_lab, cv2.COLOR_LAB2BGR)
+
+            # 4. Bilateral filter khử nhiễu giữ cạnh
+            bgr = cv2.bilateralFilter(bgr, d=5, sigmaColor=35, sigmaSpace=35)
+
+            rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+            return Image.fromarray(rgb)
+        except Exception as e:
+            print(f"[!] [Adaptive Preprocessing] Bỏ qua lỗi: {e}")
+            return pil_img
 
     @staticmethod
     def _apply_nms(boxes: List[List[float]], scores: List[float], labels: List[str], iou_threshold: float = 0.45) -> List[int]:
@@ -211,10 +270,26 @@ class LocalOwlVitEngine:
         mean_r = float(np.mean(r))
         mean_b = float(np.mean(b)) + 1e-5
         temp_ratio = mean_r / mean_b
-        green_excess = float(np.mean(2 * g - r - b))
+
+        # Kiểm tra phông nền trắng / studio / vật thể đơn lập
+        is_studio_bg = False
+        if brightness > 165:
+            corners = [
+                arr[:6, :6, :],
+                arr[:6, -6:, :],
+                arr[-6:, :6, :],
+                arr[-6:, -6:, :]
+            ]
+            corner_brights = [np.mean(c) for c in corners]
+            corner_stds = [np.std(c) for c in corners]
+            if np.mean(corner_brights) > 185 and np.mean(corner_stds) < 35:
+                is_studio_bg = True
 
         # 1. Điều kiện ánh sáng (Lighting)
-        if brightness > 170:
+        if is_studio_bg:
+            lighting = "Clean Studio Light"
+            lighting_vn = "Ánh sáng studio rõ nét"
+        elif brightness > 170:
             lighting = "Bright Daylight"
             lighting_vn = "Ánh sáng ban ngày rõ nét"
         elif brightness > 120:
@@ -233,56 +308,125 @@ class LocalOwlVitEngine:
 
         # 2. Khung cảnh không gian (Scene Type)
         words_set = set(w.lower() for w in detected_words)
+        fruit_kws = {
+            "grapes", "grape", "fruit", "cluster", "vine", "berry", "apple", "banana", "orange",
+            "custard apple", "sugar apple", "soursop", "seed", "flesh", "pulp", "mango", "watermelon",
+            "lemon", "lime", "peach", "pear", "durian", "avocado", "papaya"
+        }
 
-        if any(k in words_set for k in ["grapes", "grape", "fruit", "cluster", "vine", "berry", "apple", "banana"]):
+        mountain_kws = {
+            "mountain", "mountain range", "peak", "summit", "cliff", "valley",
+            "rock", "ridge", "slope", "landscape", "scenery", "sky", "cloud"
+        }
+
+        if is_studio_bg:
+            if any(k in words_set for k in fruit_kws):
+                scene = "Studio / Fresh Produce Focus"
+                scene_vn = "Bàn chụp sản phẩm / Nông sản tươi ngon"
+                atmosphere = "Fresh & Clean"
+                atmosphere_vn = "Tươi sạch & Rõ nét"
+                domain_focus = "nature"
+            elif any(k in words_set for k in ["laptop", "phone", "backpack", "book", "pen", "cup", "bottle"]):
+                scene = "Studio / Product Display"
+                scene_vn = "Bàn chụp sản phẩm / Góc tĩnh vật"
+                atmosphere = "Clean & Minimalist"
+                atmosphere_vn = "Gọn gàng & Tối giản"
+                domain_focus = "objects"
+            else:
+                scene = "Studio / Clean Background"
+                scene_vn = "Phông nền sạch / Bàn chụp tĩnh vật"
+                atmosphere = "Focused & Clear"
+                atmosphere_vn = "Tập trung & Rõ ràng"
+                domain_focus = "objects"
+        elif any(k in words_set for k in mountain_kws):
+            scene = "Mountain Landscape & Majestic Scenery"
+            scene_vn = "Phong cảnh Núi non & Thiên nhiên hùng vĩ"
+            atmosphere = "Majestic & Serene"
+            atmosphere_vn = "Hùng vĩ & Khoáng đạt"
+            domain_focus = "nature"
+        elif any(k in words_set for k in fruit_kws):
             scene = "Orchard, Farm & Fresh Produce"
             scene_vn = "Vườn cây trái & Nông sản tươi sạch"
+            atmosphere = "Fresh & Healthy"
+            atmosphere_vn = "Tươi ngon & Lành mạnh"
             domain_focus = "nature"
         elif any(k in words_set for k in ["burger", "hamburger", "sandwich", "pizza", "food", "dish", "plate", "wine", "glass", "fork", "spoon", "meat", "bread", "cheese", "tablecloth", "napkin"]):
             scene = "Dining Table & Culinary Space"
             scene_vn = "Bàn ăn & Không gian ẩm thực"
+            atmosphere = "Delicious & Cozy"
+            atmosphere_vn = "Ngon miệng & Ấm cúng"
             domain_focus = "culinary"
         elif any(k in words_set for k in ["laptop", "keyboard", "monitor", "mouse", "desk", "notebook", "pen", "bookshelf"]):
             scene = "Study Room / Workspace"
             scene_vn = "Không gian học tập & làm việc"
+            atmosphere = "Quiet & Productive"
+            atmosphere_vn = "Yên tĩnh & Tập trung cao độ"
             domain_focus = "academic"
         elif any(k in words_set for k in ["sofa", "bed", "couch", "chair", "pillow", "television"]):
             scene = "Living Space / Home"
             scene_vn = "Không gian sinh hoạt gia đình"
+            atmosphere = "Cozy & Relaxed"
+            atmosphere_vn = "Ấm cúng & Thư thái"
             domain_focus = "domestic"
         elif any(k in words_set for k in ["cup", "mug", "coffee", "tea", "bottle"]):
             scene = "Cafe & Beverage Area"
             scene_vn = "Quán cà phê & Khu đồ uống"
+            atmosphere = "Cozy & Aromatic"
+            atmosphere_vn = "Ấm áp & Thư giãn"
             domain_focus = "culinary"
-        elif any(k in words_set for k in ["tree", "flower", "grass", "plant", "leaf", "bird"]) or green_excess > 12:
+        elif any(k in words_set for k in ["motorcycle", "motorbike", "scooter", "car", "bicycle", "bike", "street", "alley", "building", "sidewalk", "road", "pavement"]):
+            has_trees = any(k in words_set for k in ["tree", "canopy", "shade", "foliage", "leaf", "plant"])
+            has_vehicles = any(k in words_set for k in ["motorcycle", "motorbike", "scooter", "car", "bicycle", "bike"])
+            if has_vehicles and has_trees:
+                scene = "Street Alley with Parked Vehicles under Tree Shade"
+                scene_vn = "Con ngõ phố bình dị với xe máy dưới tán cây râm mát"
+                atmosphere = "Shaded & Peaceful Street Life"
+                atmosphere_vn = "Bình yên & Râm mát bóng cây phố phường"
+                domain_focus = "scenes"
+            elif has_vehicles:
+                scene = "Urban Street with Vehicles"
+                scene_vn = "Đường phố đô thị với các phương tiện giao thông"
+                atmosphere = "Active & Vibrant"
+                atmosphere_vn = "Nhộn nhịp & Sinh động"
+                domain_focus = "scenes"
+            elif has_trees:
+                scene = "Shaded Street / Alley Lined with Trees"
+                scene_vn = "Tuyến phố / ngõ nhỏ rợp bóng mát cây xanh"
+                atmosphere = "Peaceful & Shaded"
+                atmosphere_vn = "Yên tĩnh & Thoáng mát"
+                domain_focus = "scenes"
+            else:
+                scene = "Urban Street / Neighborhood Alley"
+                scene_vn = "Đường phố đô thị / Ngõ nhỏ khu dân cư"
+                atmosphere = "Quiet & Everyday Life"
+                atmosphere_vn = "Gần gũi & Đời sống thường nhật"
+                domain_focus = "scenes"
+        elif any(k in words_set for k in ["tree", "flower", "grass", "plant", "bird"]):
             scene = "Outdoor Park / Nature"
             scene_vn = "Công viên thiên nhiên ngoài trời"
-            domain_focus = "nature"
-        elif any(k in words_set for k in ["car", "bicycle", "bus", "street", "building", "road"]):
-            scene = "Urban Street / City"
-            scene_vn = "Đường phố đô thị nhộn nhịp"
-            domain_focus = "urban"
-        else:
-            scene = "Modern Living Space"
-            scene_vn = "Không gian sinh hoạt hiện đại"
-            domain_focus = "indoor"
-
-        # 3. Bầu không khí (Atmosphere)
-        if "Culinary" in scene or "Dining" in scene:
-            atmosphere = "Delicious & Cozy"
-            atmosphere_vn = "Ngon miệng & Ấm cúng"
-        elif "Nature" in scene or green_excess > 12:
             atmosphere = "Fresh & Tranquil"
             atmosphere_vn = "Trong lành & Thanh bình"
-        elif "Cafe" in scene or "Living" in scene:
-            atmosphere = "Cozy & Relaxed"
-            atmosphere_vn = "Ấm cúng & Thư thái"
-        elif "Study" in scene or "Workspace" in scene:
-            atmosphere = "Quiet & Productive"
-            atmosphere_vn = "Yên tĩnh & Tập trung cao độ"
+            domain_focus = "nature"
         else:
-            atmosphere = "Balanced & Clear"
-            atmosphere_vn = "Cân bằng & Thoáng đãng"
+            # Phân tích đặc trưng trực quan của bức ảnh khi chưa phát hiện được nhãn cụ thể
+            # Độ tương phản tự nhiên, tỷ lệ bầu trời hoặc vách đá
+            std_brightness = float(np.std(0.299 * r + 0.587 * g + 0.114 * b))
+            top_half_bright = float(np.mean(r[:24, :] * 0.299 + g[:24, :] * 0.587 + b[:24, :] * 0.114))
+            bottom_half_bright = float(np.mean(r[24:, :] * 0.299 + g[24:, :] * 0.587 + b[24:, :] * 0.114))
+
+            if std_brightness > 45 or abs(top_half_bright - bottom_half_bright) > 30:
+                # Ảnh có độ dốc tương phản lớn (ví dụ bầu trời sáng trên, núi đá tối dưới) -> Phong cảnh ngoài trời
+                scene = "Natural Landscape / Open Outdoor"
+                scene_vn = "Phong cảnh Thiên nhiên / Ngoài trời thoáng đãng"
+                atmosphere = "Vast & Expansive"
+                atmosphere_vn = "Khoáng đạt & Hùng vĩ"
+                domain_focus = "nature"
+            else:
+                scene = "Clear Indoor Setting"
+                scene_vn = "Không gian trong nhà thoáng đãng"
+                atmosphere = "Clear & Balanced"
+                atmosphere_vn = "Rõ ràng & Thoáng mát"
+                domain_focus = "indoor"
 
         return {
             "scene_type": scene,
@@ -299,88 +443,198 @@ class LocalOwlVitEngine:
     # TẦNG 4: TỔNG HỢP CÂU MÔ TẢ HỌC THUẬT TOÀN CẢNH (CONTEXTUAL CAPTIONER)
     # =========================================================================
     @staticmethod
-    def _synthesize_contextual_caption(scene_info: Dict[str, Any], detected_parts: List[Dict[str, Any]]) -> Dict[str, str]:
-        """Tự động sinh câu chú thích tự nhiên, phong phú, đúng chủ đề thực tế chuẩn CEFR B1-C1"""
+    def _synthesize_contextual_caption(scene_info: Dict[str, Any], detected_parts: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """
+        Tự động sinh câu chú thích tự nhiên, phong phú, đúng chủ đề thực tế chuẩn CEFR B1-C1
+        Mô tả ngắn gọn về bức ảnh và các vật thể/bộ phận vi mô bên trong (Bilingual En - Vn).
+        """
         if not detected_parts:
+            if "Studio" in scene_info.get("scene_type", ""):
+                return {
+                    "en": "A clean studio background with focused bright lighting, ready for subject inspection.",
+                    "vn": "Khung nền studio tối giản với ánh sáng rõ nét, sẵn sàng phân tích chủ thể.",
+                    "audio_text": "A clean studio background with focused bright lighting.",
+                    "key_details": []
+                }
+            elif "Mountain" in scene_info.get("scene_type", "") or "Natural" in scene_info.get("scene_type", ""):
+                return {
+                    "en": "A majestic open natural landscape extending toward the horizon under ambient light.",
+                    "vn": "Khung cảnh thiên nhiên khoáng đạt trải dài tới tận chân trời dưới ánh sáng tự nhiên.",
+                    "audio_text": "A majestic open natural landscape extending toward the horizon under ambient light.",
+                    "key_details": []
+                }
             return {
-                "en": f"A serene setting in a {scene_info['scene_type'].lower()} under {scene_info['lighting'].lower()}.",
-                "vn": f"Khung cảnh thanh bình trong {scene_info['scene_vn'].lower()} dưới {scene_info['lighting_vn'].lower()}."
+                "en": f"A serene setting in a {scene_info.get('scene_type', 'room').lower()} under {scene_info.get('lighting', 'natural light').lower()}.",
+                "vn": f"Khung cảnh thanh bình trong {scene_info.get('scene_vn', 'phòng').lower()} dưới {scene_info.get('lighting_vn', 'ánh sáng tự nhiên').lower()}.",
+                "audio_text": f"A serene setting in a {scene_info.get('scene_type', 'room').lower()}.",
+                "key_details": []
             }
 
         words = [p['word'].lower() for p in detected_parts]
-        scene_vn = scene_info.get("scene_vn", "không gian sinh hoạt").lower()
-        lighting_vn = scene_info.get("lighting_vn", "ánh sáng tự nhiên").lower()
+        meanings = {p['word'].lower(): p.get('meaning', p['word']) for p in detected_parts}
+        display_names = {p['word'].lower(): p.get('display_name', p['word'].capitalize()) for p in detected_parts}
 
-        # 0. Chủ đề Trái cây & Hoa quả tươi (Fresh Fruits & Produce)
-        if any(w in ["grapes", "grape", "fruit", "cluster", "vine", "berry", "apple", "banana"] for w in words):
-            if any(w in ["grapes", "grape"] for w in words):
-                return {
-                    "en": "A lush, vibrant cluster of fresh grapes radiating natural sweetness in a serene setting.",
-                    "vn": "Chùm nho mọng nước tươi ngon lan tỏa vị ngọt tự nhiên trong khung cảnh thanh mát."
-                }
+        # Trứng luộc, quả trứng & ẩm thực bữa sáng (Eggs & Breakfast)
+        if any(w in ["egg", "boiled egg", "peeled egg", "eggshell", "egg shell", "yolk", "egg white", "egg slice"] for w in words):
+            has_peeled = any(w in ["peeled egg", "boiled egg", "egg white"] for w in words)
+            has_shell = any(w in ["eggshell", "egg shell"] for w in words)
+            has_yolk = any(w in ["yolk", "egg yolk"] for w in words)
+            
+            if has_peeled and has_shell:
+                en = "A focused culinary view of freshly boiled eggs being peeled, showcasing the smooth egg white alongside cracked eggshell fragments and golden yolks."
+                vn = "Góc nhìn ẩm thực cận cảnh những quả trứng luộc đang được bóc vỏ, làm nổi bật lòng trắng mịn màng bên cạnh các mảnh vỏ vỡ và lòng đỏ vàng ươm."
+            elif has_yolk:
+                en = "A clear display of sliced boiled eggs revealing their rich, nutritious yellow yolks and firm egg white."
+                vn = "Hình ảnh rõ nét những quả trứng luộc cắt đôi để lộ phần lòng đỏ ngậy béo giàu dinh dưỡng và lòng trắng săn chắc."
+            else:
+                en = "A detailed culinary view of fresh eggs, highlighting their smooth oval shape and delicate protective shell."
+                vn = "Góc nhìn ẩm thực chi tiết về những quả trứng tươi, làm nổi bật dáng hình bầu dục mịn màng và lớp vỏ mỏng."
             return {
-                "en": "A delightful variety of fresh, ripe fruits offering rich natural nutrition and vitality.",
-                "vn": "Trái cây tươi chín mọng ngon mắt mang lại nguồn dinh dưỡng dồi dào và tươi mới."
+                "en": en,
+                "vn": vn,
+                "audio_text": en,
+                "key_details": [w for w in ["boiled egg", "peeled egg", "egg white", "eggshell", "yolk", "egg"] if w in words] or words[:3]
             }
 
-        # 1. Chủ đề Ẩm thực & Bàn ăn
+        # 0.0 Nấm ăn & Nấm kim châm (Mushrooms & Enoki)
+        if any(w in ["enoki mushroom", "enoki", "mushroom", "mushrooms", "fungus"] for w in words):
+            en = "Fresh edible mushrooms neatly bundled, highlighting their slender white stems and tender caps."
+            vn = "Những bó nấm tươi ngon được bó gọn gàng, làm nổi bật thân nấm trắng thanh mảnh và phần mũ nấm mềm mại."
+            return {
+                "en": en,
+                "vn": vn,
+                "audio_text": en,
+                "key_details": [w for w in ["enoki mushroom", "mushroom", "mushrooms", "stem", "cap", "fungus"] if w in words] or words[:3]
+            }
+
+        # 0.05 Rau củ quả tươi (Fresh Vegetables & Produce)
+        if any(w in ["vegetable", "vegetables", "produce", "broccoli", "carrot", "cucumber", "cabbage", "lettuce", "tomato"] for w in words):
+            en = "Wholesome fresh vegetables arranged neatly, displaying crisp textures and rich natural garden nutrients."
+            vn = "Rau củ tươi sạch được sắp xếp gọn gàng, làm nổi bật độ tươi ngon và nguồn dinh dưỡng tự nhiên dồi dào."
+            return {
+                "en": en,
+                "vn": vn,
+                "audio_text": en,
+                "key_details": [w for w in ["vegetable", "vegetables", "produce", "carrot", "tomato"] if w in words] or words[:3]
+            }
+
+        # 0. Sầu riêng & Trái cây nhiệt đới có gai (Durian & Spiky Tropical Fruits)
+        if "durian" in words:
+            has_flesh = any(w in ["flesh", "pulp"] for w in words)
+            has_thorn = any(w in ["thorn", "spike", "rind", "husk"] for w in words)
+            
+            if has_flesh:
+                en = "A vivid close-up of ripe durians showing spiky rinds, with one fruit split open to reveal rich, creamy yellow pulp."
+                vn = "Ảnh chụp cận cảnh những quả sầu riêng chín vỏ gai, một quả tách múi để lộ phần cơm vàng ươm, thơm béo ngậy."
+            elif has_thorn:
+                en = "A sharp close-up of fresh durian fruits displaying their signature thorny rinds and sturdy stems."
+                vn = "Ảnh cận cảnh rõ nét những quả sầu riêng tươi làm nổi bật lớp vỏ gai nhọn đặc trưng và cuống quả chắc khỏe."
+            else:
+                en = "A detailed view of tropical durian fruit highlighting its textured protective rind and natural stem."
+                vn = "Hình ảnh chi tiết về quả sầu riêng nhiệt đới làm nổi bật lớp vỏ bảo vệ góc cạnh và cuống quả tự nhiên."
+            return {
+                "en": en,
+                "vn": vn,
+                "audio_text": en,
+                "key_details": [w for w in ["durian", "thorn", "flesh", "pulp", "rind", "stem"] if w in words] or words[:3]
+            }
+
+        # 0.1 Quả na, mãng cầu (Custard apple / Sugar apple / Soursop)
+        if any(w in ["sugar apple", "custard apple", "soursop"] for w in words):
+            en = "A fresh custard apple sliced open to reveal sweet white flesh and dark seeds on a clean background."
+            vn = "Quả na (mãng cầu ta) bổ đôi để lộ múi thịt trắng ngọt và hạt đen nhánh trên nền sạch sẽ."
+            return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
+
+        # 0.2 Nho & Quả mọng (Grapes & Clusters)
+        if any(w in ["grapes", "grape", "cluster", "vine"] for w in words):
+            en = "A lush, vibrant cluster of fresh grapes radiating natural sweetness in a serene setting."
+            vn = "Chùm nho mọng nước tươi ngon lan tỏa vị ngọt tự nhiên trong khung cảnh thanh mát."
+            return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
+
+        # 0.3 Hoa quả nói chung (Fresh Fruits)
+        fruit_tokens = ["fruit", "apple", "banana", "mango", "watermelon", "orange", "berry", "seed", "peel"]
+        if any(w in fruit_tokens for w in words):
+            detected_fruit_names = [display_names[w] for w in words if w in fruit_tokens]
+            names_str = ", ".join(detected_fruit_names[:3])
+            en = f"A delightful variety of fresh, ripe fruits including {names_str}, offering rich natural nutrition."
+            vn = f"Các loại trái cây tươi chín mọng ngon mắt gồm {names_str}, mang lại nguồn dinh dưỡng dồi dào và tươi mới."
+            return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
+
+        # 1. Ẩm thực & Bàn ăn (Culinary & Food)
         if any(w in ["burger", "sandwich", "food", "dish", "plate", "wine", "meat", "bread"] for w in words):
             if "burger" in words and any(w in ["wine", "glass"] for w in words):
-                return {
-                    "en": "A freshly prepared burger served on a plate with red wine on a warm dining table.",
-                    "vn": "Bánh kẹp burger thơm ngon được bày trên đĩa cùng rượu vang trên bàn ăn ấm cúng."
-                }
+                en = "A freshly prepared burger served on a plate with red wine on a warm dining table."
+                vn = "Bánh kẹp burger thơm ngon được bày trên đĩa cùng rượu vang trên bàn ăn ấm cúng."
             elif "burger" in words:
-                return {
-                    "en": "A delicious savory burger served on a plate ready for a satisfying meal.",
-                    "vn": "Bánh kẹp burger đậm đà thơm ngon được bày trên đĩa sẵn sàng cho bữa ăn."
-                }
+                en = "A delicious savory burger served on a plate ready for a satisfying meal."
+                vn = "Bánh kẹp burger đậm đà thơm ngon được bày trên đĩa sẵn sàng cho bữa ăn."
             else:
-                return {
-                    "en": "A delightful meal nicely arranged on the dining table in an inviting atmosphere.",
-                    "vn": "Bữa ăn ngon miệng được bày biện chu đáo trên bàn ăn trong bầu không khí ấm cúng."
-                }
+                en = "A delightful meal nicely arranged on the dining table in an inviting atmosphere."
+                vn = "Bữa ăn ngon miệng được bày biện chu đáo trên bàn ăn trong bầu không khí ấm cúng."
+            return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
 
-        # 2. Chủ đề Mèo & Thú cưng
-        if any(w in ["cat", "kitten"] for w in words):
-            return {
-                "en": "An adorable cat comfortably resting in a peaceful, cozy indoor space.",
-                "vn": "Chú mèo đáng yêu đang nghỉ ngơi thoải mái trong không gian ấm áp, yên bình."
-            }
+        # 2. Xe máy & Phương tiện giao thông (Motorcycles & Vehicles)
+        vehicle_words = ["motorcycle", "motorbike", "scooter", "bicycle", "bike", "car"]
+        if any(w in vehicle_words for w in words):
+            parts_found = [display_names[w] for w in words if w not in vehicle_words]
+            if parts_found:
+                parts_str = ", ".join(parts_found[:3])
+                en = f"A parked vehicle showcasing key mechanical components including {parts_str}."
+                vn = f"Chiếc xe đang đỗ làm nổi bật các bộ phận cơ khí gồm {parts_str}."
+            else:
+                en = "A clean view of a modern vehicle positioned outdoors in an everyday urban setting."
+                vn = "Góc nhìn rõ nét về chiếc xe hiện đại xuất hiện trong khung cảnh đường phố đời thường."
+            return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
 
-        # 3. Chủ đề Chó cưng
-        if any(w in ["dog", "puppy"] for w in words):
-            return {
-                "en": "A friendly and playful dog bringing energetic vibes to the room.",
-                "vn": "Chú chó thân thiện và tinh nghịch mang lại bầu không khí vui vẻ cho căn phòng."
-            }
+        # 3. Thú cưng (Cat & Dog)
+        if any(w in ["cat", "kitten", "whisker", "paw", "claw"] for w in words):
+            en = "An alert cat resting comfortably, showcasing its soft fur, delicate whiskers, and gentle posture."
+            vn = "Chú mèo đang nằm nghỉ ngơi thoải mái, làm nổi bật bộ lông mềm, hàng râu tinh tế và dáng điệu thanh thoát."
+            return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
+        if any(w in ["dog", "puppy", "snout"] for w in words):
+            en = "A friendly and playful dog bringing lively energy to the scene."
+            vn = "Chú chó thân thiện và tinh nghịch mang lại bầu không khí vui vẻ, tràn đầy sức sống."
+            return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
 
-        # 4. Chủ đề Công nghệ & Bàn làm việc
-        if any(w in ["laptop", "computer", "keyboard", "monitor"] for w in words):
-            return {
-                "en": "A modern digital workspace thoughtfully arranged for focused and productive study.",
-                "vn": "Góc làm việc hiện đại được sắp xếp ngăn nắp phục vụ học tập và làm việc hiệu quả."
-            }
+        # 4. Công nghệ & Ba lô (Laptop & Backpack)
+        if any(w in ["laptop", "computer", "keyboard", "monitor", "screen"] for w in words):
+            en = "A modern digital workspace thoughtfully arranged with an illuminated display screen and keyboard."
+            vn = "Góc làm việc công nghệ hiện đại với màn hình hiển thị sáng rõ và bàn phím ngăn nắp."
+            return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
+        if any(w in ["backpack", "zipper", "strap", "buckle"] for w in words):
+            en = "A sturdy backpack designed for travel, featuring durable zippers, shoulder straps, and storage compartments."
+            vn = "Chiếc ba lô du lịch bền chắc với các khóa kéo, quai đeo vai êm ái và ngăn chứa đồ tiện lợi."
+            return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
 
-        # 5. Chủ đề Quán Cà phê & Đồ uống
-        if any(w in ["coffee", "cup", "mug", "tea"] for w in words):
-            return {
-                "en": "A warm cup of coffee offering a relaxing break in a cozy environment.",
-                "vn": "Tách cà phê ấm áp mang lại phút giây thư giãn trong không gian dễ chịu."
-            }
+        # 5. Núi non & Thiên nhiên (Mountain & Nature)
+        if any(w in ["mountain", "mountain range", "peak", "summit", "cliff", "valley"] for w in words):
+            en = "A majestic mountain range rising into the sky with rugged peaks and deep valleys."
+            vn = "Dãy núi trùng điệp hùng vĩ vươn lên nền trời với những đỉnh chóp và thung lũng đá hiểm trở."
+            return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
 
-        # 6. Chủ đề Cây cối & Thiên nhiên
-        if any(w in ["tree", "plant", "flower", "leaf"] for w in words):
-            return {
-                "en": "Lush green plants refreshing the natural atmosphere under gentle sunlight.",
-                "vn": "Cây xanh tươi mát làm bừng sáng không gian tự nhiên dưới ánh nắng dịu nhẹ."
-            }
-
-        # Mặc định: Sinh câu mượt mà theo vật thể đầu tiên
-        top_name = detected_parts[0].get('display_name', detected_parts[0]['word'].capitalize())
+        # 6. Tổng hợp Thích ứng Linh hoạt (Adaptive Synthesis) cho mọi vật thể khác
+        top_part = detected_parts[0]
+        top_word = top_part['word']
+        top_name = display_names.get(top_word, top_word.capitalize())
+        top_vn = meanings.get(top_word, top_word)
+        
+        sub_parts = [p for p in detected_parts[1:4]]
+        if sub_parts:
+            sub_names = [display_names.get(p['word'], p['word']) for p in sub_parts]
+            sub_vn = [meanings.get(p['word'], p['word']) for p in sub_parts]
+            sub_str = ", ".join(sub_names)
+            sub_vn_str = ", ".join(sub_vn)
+            en = f"A detailed photograph of {top_name.lower()}, clearly featuring distinct details such as {sub_str}."
+            vn = f"Hình ảnh chụp rõ nét về {top_vn.lower()}, làm nổi bật các chi tiết đặc trưng như {sub_vn_str}."
+        else:
+            en = f"A clear focus on {top_name.lower()} captured under natural lighting with sharp visual contours."
+            vn = f"Khung cảnh tập trung vào {top_vn.lower()} dưới ánh sáng tự nhiên với các đường nét thị giác sắc sảo."
+        
         return {
-            "en": f"A clear focus on {top_name.lower()} within {scene_info['scene_type'].lower()} under {scene_info['lighting'].lower()}.",
-            "vn": f"Khung cảnh ghi nhận {top_name} trong {scene_vn} dưới {lighting_vn}."
+            "en": en,
+            "vn": vn,
+            "audio_text": en,
+            "key_details": [p['word'] for p in detected_parts[:3]]
         }
 
     # =========================================================================
@@ -395,13 +649,12 @@ class LocalOwlVitEngine:
         max_results: int = 10,
         granularity: str = "all",
         domain: str = "all",
-        reticle_roi: Optional[List[float]] = None
+        reticle_roi: Optional[List[float]] = None,
+        scan_mode: str = "full"
     ) -> Dict[str, Any]:
         """
-        Nhận diện thị giác máy tính toàn cảnh đa miền:
-        - domain: 'all' (Mọi thứ), 'objects' (Đồ vật), 'creatures' (Sinh vật),
-                  'scenes' (Khung cảnh), 'environment' (Môi trường).
-        - granularity: 'macro', 'functional', 'micro', 'all'.
+        Nhận diện thị giác máy tính toàn cảnh đa miền (Hỗ trợ 2 chế độ quét kép):
+        - scan_mode: 'full' (Quét toàn bộ ảnh) | 'reticle' (Quét theo tâm hình tròn đỏ).
         - reticle_roi: [xmin, ymin, xmax, ymax] vùng ngắm vòng đỏ (tọa độ chuẩn hóa 0.0 - 1.0).
         """
         if not self.is_loaded:
@@ -416,6 +669,8 @@ class LocalOwlVitEngine:
             start_infer = time.time()
             max_results = max(3, min(20, int(max_results or 10)))
             pil_img = self._prepare_image(image_input)
+            # Áp dụng Tiền xử lý ảnh thích nghi (Unsharp Masking cho ảnh mờ + CLAHE cho ảnh tối/ngược sáng)
+            pil_img = self._apply_adaptive_preprocessing(pil_img)
 
             # 1. Thuật toán Frame Delta Check (Tiết kiệm CPU & chống quá nhiệt)
             delta = self._check_frame_delta(pil_img)
@@ -434,43 +689,126 @@ class LocalOwlVitEngine:
                 pil_img = pil_img.resize((int(orig_w * scale), int(orig_h * scale)), Image.Resampling.BILINEAR)
             img_width, img_height = pil_img.size
 
-            # 2. Xây dựng danh sách text queries đa miền
+            # 1.1 Trích xuất vector nhúng đặc trưng:
+            # Nếu ở chế độ 'reticle' (Quét theo tâm hình tròn), crop vùng vòng đỏ (kèm 15% padding)
+            # để trích xuất vector tập trung đúng vào vật thể người dùng đang ngắm!
+            if scan_mode == "reticle" and reticle_roi and len(reticle_roi) == 4:
+                rx1, ry1, rx2, ry2 = reticle_roi
+                rw = rx2 - rx1
+                rh = ry2 - ry1
+                crop_x1 = max(0.0, rx1 - rw * 0.15)
+                crop_y1 = max(0.0, ry1 - rh * 0.15)
+                crop_x2 = min(1.0, rx2 + rw * 0.15)
+                crop_y2 = min(1.0, ry2 + rh * 0.15)
+                crop_box = (
+                    int(crop_x1 * img_width),
+                    int(crop_y1 * img_height),
+                    int(crop_x2 * img_width),
+                    int(crop_y2 * img_height)
+                )
+                if crop_box[2] > crop_box[0] + 10 and crop_box[3] > crop_box[1] + 10:
+                    reticle_crop_img = pil_img.crop(crop_box)
+                    v_img = adaptation_manager.extract_image_embedding(self.model, self.processor, reticle_crop_img, self.device)
+                else:
+                    v_img = adaptation_manager.extract_image_embedding(self.model, self.processor, pil_img, self.device)
+            else:
+                v_img = adaptation_manager.extract_image_embedding(self.model, self.processor, pil_img, self.device)
+
+            # 2. Xây dựng danh sách text queries đa miền (Two-Stage Dynamic Retrieval & Few-Shot Cache)
+            cached_override = None
             if custom_queries and len(custom_queries) > 0:
                 raw_queries = custom_queries
             else:
-                raw_queries = build_candidate_queries(
+                # Tra cứu Few-Shot Cache hoặc Sàng lọc Ngữ nghĩa Toàn cục O(1) từ 5.831 từ vựng
+                dynamic_queries, cached_match = adaptation_manager.prepare_dynamic_queries(
+                    image_embedding=v_img,
+                    target_category=target_category,
+                    domain=domain,
+                    top_k=20,
+                    granularity=granularity
+                )
+                if cached_match and (not target_category or cached_match.get("word") == target_category or cached_match.get("category") == target_category):
+                    cached_override = cached_match
+
+                # Lấy danh sách visual candidate queries cốt lõi (Anchors thị giác)
+                anchor_queries = build_candidate_queries(
                     category=target_category,
                     granularity=granularity,
                     domain=domain
                 )
 
+                merged = []
+                if cached_override:
+                    merged.append(cached_override["word"])
+
+                # Mở rộng chi tiết vi mô tương ứng nếu dynamic_queries gợi ý chính xác
+                # 1. Sầu riêng (Chỉ mở rộng khi thực sự có durian trong dynamic_queries)
+                if any(w in ["durian"] for w in dynamic_queries[:4]):
+                    for f_micro in ["durian", "thorn", "spike", "flesh", "pulp", "rind", "stem", "seed"]:
+                        if f_micro not in merged:
+                            merged.append(f_micro)
+
+                # 2. Nấm & Rau củ (Mushroom & Vegetable Expansion)
+                mushroom_hints = ["mushroom", "mushrooms", "enoki", "enoki mushroom", "fungus"]
+                if any(w in mushroom_hints for w in dynamic_queries[:8]):
+                    for m_micro in ["enoki mushroom", "mushroom", "mushrooms", "stem", "cap", "fungus"]:
+                        if m_micro not in merged:
+                            merged.insert(0, m_micro)
+
+                # 3. Trứng (Egg Expansion)
+                egg_hints = ["egg", "boiled egg", "eggshell", "yolk", "egg white"]
+                if any(w in egg_hints for w in dynamic_queries[:6]):
+                    for e_micro in ["boiled egg", "peeled egg", "eggshell", "egg shell", "yolk", "egg white", "egg"]:
+                        if e_micro not in merged:
+                            merged.insert(0, e_micro)
+
+                if granularity in ['micro', 'deep']:
+                    for q in anchor_queries:
+                        if q not in merged:
+                            merged.append(q)
+                    for q in dynamic_queries:
+                        if q not in merged:
+                            merged.append(q)
+                        if len(merged) >= 32:
+                            break
+                else:
+                    for q in dynamic_queries[:12]:
+                        if q not in merged:
+                            merged.append(q)
+                    for q in anchor_queries:
+                        if q not in merged:
+                            merged.append(q)
+                        if len(merged) >= 32:
+                            break
+
+                raw_queries = merged[:32]
+
             # Thêm tiền tố mô tả tự nhiên để Vision-Language matching tốt hơn
             formatted_texts = [f"a photo of a {q.strip()}" for q in raw_queries]
 
-            # 3. Xử lý qua Processor
+            # 3. Xử lý qua Processor: Quét toàn khung hình
             inputs = self.processor(
                 text=[formatted_texts],
                 images=pil_img,
                 return_tensors="pt"
             ).to(self.device)
 
-            # 4. Suy luận không tính Gradient
             with torch.no_grad():
                 outputs = self.model(**inputs)
 
-            # 5. Giải mã bounding boxes
+            eff_threshold = max(0.05, min(0.30, float(score_threshold or 0.08)))
             target_sizes = torch.tensor([[img_height, img_width]], device=self.device)
             results = self.processor.post_process_grounded_object_detection(
                 outputs=outputs,
-                threshold=score_threshold,
+                threshold=eff_threshold,
                 target_sizes=target_sizes,
                 text_labels=[formatted_texts]
             )[0]
 
-            if len(results["boxes"]) == 0 and score_threshold > 0.07:
+            if len(results["boxes"]) == 0 and eff_threshold > 0.05:
                 results = self.processor.post_process_grounded_object_detection(
                     outputs=outputs,
-                    threshold=0.07,
+                    threshold=0.05,
                     target_sizes=target_sizes,
                     text_labels=[formatted_texts]
                 )[0]
@@ -480,23 +818,64 @@ class LocalOwlVitEngine:
             labels_idx = results["labels"].cpu().numpy().tolist()
             raw_labels = [raw_queries[idx] for idx in labels_idx]
 
+            # 3.1 NẾU Ở CHẾ ĐỘ 'RETICLE': THỰC HIỆN FOCAL SUPER-RESOLUTION SCAN TRÊN VÙNG CẮT VÒNG ĐỎ
+            if scan_mode == "reticle" and reticle_crop_img is not None:
+                c_w, c_h = reticle_crop_img.size
+                crop_inputs = self.processor(
+                    text=[formatted_texts],
+                    images=reticle_crop_img,
+                    return_tensors="pt"
+                ).to(self.device)
+                with torch.no_grad():
+                    crop_outputs = self.model(**crop_inputs)
+                crop_target_sizes = torch.tensor([[c_h, c_w]], device=self.device)
+                crop_results = self.processor.post_process_grounded_object_detection(
+                    outputs=crop_outputs,
+                    threshold=eff_threshold,
+                    target_sizes=crop_target_sizes,
+                    text_labels=[formatted_texts]
+                )[0]
+                if len(crop_results["boxes"]) == 0 and eff_threshold > 0.05:
+                    crop_results = self.processor.post_process_grounded_object_detection(
+                        outputs=crop_outputs,
+                        threshold=0.05,
+                        target_sizes=crop_target_sizes,
+                        text_labels=[formatted_texts]
+                    )[0]
+
+                c_boxes = crop_results["boxes"].cpu().numpy().tolist()
+                c_scores = crop_results["scores"].cpu().numpy().tolist()
+                c_labels = [raw_queries[idx] for idx in crop_results["labels"].cpu().numpy().tolist()]
+
+                # Ánh xạ tọa độ từ vùng crop trở lại tọa độ ảnh gốc
+                for cb, cs, cl in zip(c_boxes, c_scores, c_labels):
+                    norm_cb_x1 = cb[0] / c_w
+                    norm_cb_y1 = cb[1] / c_h
+                    norm_cb_x2 = cb[2] / c_w
+                    norm_cb_y2 = cb[3] / c_h
+
+                    full_x1 = (crop_x1 + norm_cb_x1 * (crop_x2 - crop_x1)) * img_width
+                    full_y1 = (crop_y1 + norm_cb_y1 * (crop_y2 - crop_y1)) * img_height
+                    full_x2 = (crop_x1 + norm_cb_x2 * (crop_x2 - crop_x1)) * img_width
+                    full_y2 = (crop_y1 + norm_cb_y2 * (crop_y2 - crop_y1)) * img_height
+
+                    boxes.insert(0, [full_x1, full_y1, full_x2, full_y2])
+                    scores.insert(0, cs + 0.10) # Ưu tiên tối đa phát hiện trực tiếp trong vòng ngắm
+                    raw_labels.insert(0, cl)
+
             # 6. Lọc NMS chống trùng lặp
             keep_indices = self._apply_nms(boxes, scores, raw_labels, iou_threshold=0.45)
 
-            detected_parts = []
+            candidates_list = []
             seen_words = set()
 
-            for idx in keep_indices[:max_results]:
+            for idx in keep_indices:
                 word = raw_labels[idx]
                 if word in seen_words:
                     continue
-                seen_words.add(word)
 
                 box = boxes[idx]
                 score = round(float(scores[idx]), 3)
-
-                # Metadata học thuật từ kho 1.000+ từ vựng
-                meta = get_part_info(word, parent_obj=target_category, domain=domain)
 
                 norm_box = {
                     "ymin": round(max(0.0, box[1] / img_height), 4),
@@ -506,16 +885,35 @@ class LocalOwlVitEngine:
                     "pixel_box": [int(box[0]), int(box[1]), int(box[2]), int(box[3])]
                 }
 
+                # Loại bỏ false positive cho các hộp bao toàn cảnh quá lớn của các từ mơ hồ
+                box_w = norm_box["xmax"] - norm_box["xmin"]
+                box_h = norm_box["ymax"] - norm_box["ymin"]
+                box_area = box_w * box_h
+                if (box_w > 0.80 or box_area > 0.40) and score < 0.22 and word in ["plant", "building", "street", "sky"]:
+                    continue
+
                 # Kiểm tra xem box có nằm trong Reticle ROI nếu người dùng đang ngắm vòng đỏ
                 is_in_reticle = False
+                dist_to_reticle_center = 999.0
                 if reticle_roi and len(reticle_roi) == 4:
                     rx1, ry1, rx2, ry2 = reticle_roi
+                    rx_center = (rx1 + rx2) / 2.0
+                    ry_center = (ry1 + ry2) / 2.0
+                    rw = max(0.01, rx2 - rx1)
+                    rh = max(0.01, ry2 - ry1)
                     bx_center = (norm_box["xmin"] + norm_box["xmax"]) / 2.0
                     by_center = (norm_box["ymin"] + norm_box["ymax"]) / 2.0
-                    if rx1 <= bx_center <= rx2 and ry1 <= by_center <= ry2:
+
+                    # Dung sai 25% xung quanh vòng đỏ
+                    if (rx1 - rw * 0.25 <= bx_center <= rx2 + rw * 0.25) and (ry1 - rh * 0.25 <= by_center <= ry2 + rh * 0.25):
                         is_in_reticle = True
 
-                detected_parts.append({
+                    dist_to_reticle_center = ((bx_center - rx_center) / rw)**2 + ((by_center - ry_center) / rh)**2
+
+                seen_words.add(word)
+                meta = get_part_info(word, parent_obj=target_category, domain=domain)
+
+                candidates_list.append({
                     "word": meta["word"],
                     "display_name": meta.get("display_name", meta["word"].capitalize()),
                     "ipa": meta["ipa"],
@@ -527,8 +925,84 @@ class LocalOwlVitEngine:
                     "level_tier": meta.get("level_tier", "basic"),
                     "confidence": score,
                     "normalized_box": norm_box,
-                    "is_in_reticle": is_in_reticle
+                    "is_in_reticle": is_in_reticle,
+                    "reticle_dist": dist_to_reticle_center
                 })
+
+            # 6.05 XỬ LÝ LỌC NGHIÊM NGẶT THEO CHẾ ĐỘ 'RETICLE' (TIÊU ĐIỂM VÒNG ĐỎ)
+            if scan_mode == "reticle" and reticle_roi and len(reticle_roi) == 4:
+                # Chỉ giữ các vật thể nằm trong hoặc chạm vòng đỏ
+                reticle_matches = [p for p in candidates_list if p.get("is_in_reticle")]
+                if len(reticle_matches) > 0:
+                    # Sắp xếp kết hợp: ưu tiên độ tin cậy cao nhất và gần tâm vòng đỏ nhất
+                    reticle_matches.sort(key=lambda p: (
+                        -p.get("confidence", 0.0),
+                        p.get("reticle_dist", 999.0)
+                    ))
+                    detected_parts = reticle_matches[:max_results]
+                else:
+                    # Nếu chưa có vật thể nào lọt trúng, chọn vật thể gần tâm vòng đỏ nhất (thay vì quét vu vơ)
+                    candidates_list.sort(key=lambda p: p.get("reticle_dist", 999.0))
+                    detected_parts = [candidates_list[0]] if candidates_list else []
+            else:
+                detected_parts = candidates_list[:max_results]
+
+            # Triệt tiêu nhãn chung chung mơ hồ ("food", "produce", "object") nếu đã có nhãn cụ thể
+            has_specific_object = any(p["word"] in ["egg", "boiled egg", "peeled egg", "eggshell", "yolk", "durian", "apple", "banana", "grapes"] for p in detected_parts)
+            if has_specific_object and len(detected_parts) > 1:
+                detected_parts = [p for p in detected_parts if p["word"] not in ["food", "produce", "object", "item"]]
+
+            # 6.1 Áp dụng Few-Shot Override nếu tìm thấy mẫu đã sửa nhãn trong bộ nhớ
+            if cached_override and len(detected_parts) > 0:
+                cached_word = cached_override["word"]
+                meta = get_part_info(cached_word, domain=cached_override.get("domain", domain))
+                detected_parts[0]["word"] = cached_word
+                detected_parts[0]["display_name"] = meta.get("display_name", cached_word.capitalize())
+                detected_parts[0]["ipa"] = cached_override.get("ipa") or meta.get("ipa", "")
+                detected_parts[0]["vn_phonetic"] = cached_override.get("vn_phonetic") or meta.get("vn_phonetic", "")
+                detected_parts[0]["meaning"] = cached_override.get("meaning") or meta.get("meaning", "Vật thể đã hiệu chuẩn")
+                detected_parts[0]["cefr"] = cached_override.get("cefr") or meta.get("cefr", "B1")
+                detected_parts[0]["confidence"] = 0.99
+                detected_parts[0]["few_shot_matched"] = True
+                primary_obj = cached_word
+            elif cached_override and len(detected_parts) == 0:
+                cached_word = cached_override["word"]
+                meta = get_part_info(cached_word, domain=cached_override.get("domain", domain))
+                detected_parts.append({
+                    "word": cached_word,
+                    "display_name": meta.get("display_name", cached_word.capitalize()),
+                    "ipa": meta.get("ipa", ""),
+                    "vn_phonetic": meta.get("vn_phonetic", ""),
+                    "meaning": cached_override.get("meaning") or meta.get("meaning", "Vật thể đã hiệu chuẩn"),
+                    "cefr": cached_override.get("cefr") or meta.get("cefr", "B1"),
+                    "tier": "macro",
+                    "domain": cached_override.get("domain", "objects"),
+                    "level_tier": "basic",
+                    "confidence": 0.99,
+                    "normalized_box": {"ymin": 0.2, "xmin": 0.2, "ymax": 0.8, "xmax": 0.8, "pixel_box": [int(0.2*img_width), int(0.2*img_height), int(0.8*img_width), int(0.8*img_height)]},
+                    "is_in_reticle": True,
+                    "few_shot_matched": True
+                })
+                primary_obj = cached_word
+
+            # 6.2 Kiểm tra Ngưỡng Loại Trừ Rejection Threshold theo Mục 14.2
+            max_conf = max([p["confidence"] for p in detected_parts]) if detected_parts else 0.0
+            is_rejected = False
+            rejection_message = None
+
+            primary_obj = target_category or (detected_parts[0]["word"] if detected_parts else "unknown")
+            if cached_override:
+                primary_obj = cached_override.get("word", primary_obj)
+
+            if len(detected_parts) == 0:
+                is_rejected = True
+                rejection_message = "Đang phân tích vật thể mới... (Chưa phát hiện vật thể rõ ràng)"
+                primary_obj = "unknown"
+            elif not target_category and not cached_override:
+                if adaptation_manager.evaluate_rejection(max_conf):
+                    is_rejected = True
+                    rejection_message = f"Đang phân tích vật thể mới... (Độ tin cậy {max_conf} dưới ngưỡng loại trừ tau = {adaptation_manager.rejection_threshold})"
+                    primary_obj = "unknown"
 
             # 7. Tầng 2: Phân tích Khung cảnh & Môi trường Toàn cục
             detected_word_names = [p["word"] for p in detected_parts]
@@ -547,9 +1021,15 @@ class LocalOwlVitEngine:
             infer_elapsed = round((time.time() - start_infer) * 1000, 1)
 
             # Xác định thực thể đại diện chính
-            primary_obj = target_category
-            if not primary_obj and len(detected_parts) > 0:
-                primary_obj = detected_parts[0]["word"]
+            if not target_category and not cached_override:
+                if len(detected_parts) > 0 and not is_rejected:
+                    primary_obj = detected_parts[0]["word"]
+                else:
+                    primary_obj = target_category or "unknown"
+            # Gán nhãn đánh số [1..N] (1 đến 20) cho các vật thể phát hiện được
+            for idx, part in enumerate(detected_parts[:max_results]):
+                part["index"] = idx + 1
+                part["tag"] = f"#{idx + 1}"
 
             # 10. Tự động sinh chùm từ vựng liên tưởng phong phú (15 - 22 từ) theo chủ đề bức ảnh
             associated_vocab = get_associated_vocabulary(primary_obj, detected_parts)
@@ -564,7 +1044,10 @@ class LocalOwlVitEngine:
                 "context_caption": context_caption,
                 "inference_time_ms": infer_elapsed,
                 "detected_parts": detected_parts,
-                "associated_vocabulary": associated_vocab
+                "associated_vocabulary": associated_vocab,
+                "is_rejected": is_rejected,
+                "status_message": rejection_message,
+                "few_shot_applied": bool(cached_override)
             }
 
             # Cập nhật cache
@@ -665,11 +1148,21 @@ class LocalOwlVitEngine:
             # 3. Dynamic Query Pruning: Cắt tỉa động M_sub <= 12 queries theo thực thể cha (Mục 13.3)
             p_cat = (parent_category or "").strip().lower()
             if not p_cat or p_cat == "unknown":
-                p_cat = "cat"  # Mặc định thực thể phổ biến cho vi mô
+                v_crop = adaptation_manager.extract_image_embedding(self.model, self.processor, crop_upscaled, self.device)
+                crop_queries, _ = adaptation_manager.prepare_dynamic_queries(image_embedding=v_crop, top_k=8)
+                forest_trees = get_taxonomy_forest().get("macro_trees", {})
+                matched_p = None
+                for cq in crop_queries:
+                    if cq in forest_trees:
+                        matched_p = cq
+                        break
+                p_cat = matched_p or (crop_queries[0] if crop_queries else "object")
 
             raw_queries = get_micro_queries(parent_category=p_cat, mode=mode, max_queries=12)
             if not raw_queries:
-                raw_queries = ["whisker", "paw", "eye", "ear", "muzzle", "claw", "fur", "fang"]
+                v_crop = adaptation_manager.extract_image_embedding(self.model, self.processor, crop_upscaled, self.device)
+                dynamic_crop_queries, _ = adaptation_manager.prepare_dynamic_queries(image_embedding=v_crop, top_k=8)
+                raw_queries = dynamic_crop_queries if dynamic_crop_queries else ["detail", "part", "component", "edge", "surface"]
 
             formatted_texts = [f"a photo of a {q.strip()}" for q in raw_queries]
 
@@ -797,3 +1290,14 @@ class LocalOwlVitEngine:
                 "message": f"Lỗi trong quá trình soi vi mô: {str(ex)}",
                 "micro_detections": []
             }
+
+
+# Khởi tạo singleton instance toàn cục
+owl_vit_engine = LocalOwlVitEngine(lazy=True)
+
+def get_owl_vit_engine() -> LocalOwlVitEngine:
+    global owl_vit_engine
+    if owl_vit_engine is None:
+        owl_vit_engine = LocalOwlVitEngine(lazy=True)
+    return owl_vit_engine
+

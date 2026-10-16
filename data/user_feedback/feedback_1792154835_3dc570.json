@@ -1,0 +1,13 @@
+{
+  "sample_id": "feedback_1792154835_3dc570",
+  "timestamp": "2026-10-16 19:47:15",
+  "corrected_word": "grapes",
+  "previous_label": "hamburger",
+  "ipa": "/ɡreɪps/",
+  "vn_phonetic": "grây-ps",
+  "meaning": "Chùm nho tươi",
+  "cefr": "A2",
+  "domain": "creatures",
+  "image_path": "data/user_feedback/feedback_1792154835_3dc570.jpg",
+  "normalized_box": {}
+}

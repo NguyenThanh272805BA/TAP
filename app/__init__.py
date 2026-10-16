@@ -6,8 +6,20 @@ from dotenv import load_dotenv
 # Tải các biến môi trường cấu hình bảo mật từ tệp .env
 load_dotenv()
 
-# Khởi tạo instance database SQLAlchemy để quản lý ORM
-db = SQLAlchemy()
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from flask_sqlalchemy.model import Model
+    class _BaseModel(Model):
+        __table__: Any
+        def __init__(self, **kwargs: Any) -> None: ...
+    class _SQLAlchemy(SQLAlchemy):
+        Model: type[_BaseModel]
+    db: _SQLAlchemy = SQLAlchemy()
+else:
+    # Khởi tạo instance database SQLAlchemy để quản lý ORM
+    db = SQLAlchemy()
+
 
 
 def create_app():
