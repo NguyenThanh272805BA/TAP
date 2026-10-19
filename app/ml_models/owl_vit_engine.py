@@ -52,8 +52,14 @@ DEFAULT_MODEL_ID = "google/owlvit-base-patch32"
 # UNIVERSAL PROMPT ENSEMBLE SYSTEM & CANONICAL MAPPING
 # =========================================================================
 CANONICAL_PROMPT_ENSEMBLES: Dict[str, List[str]] = {
-    # Nông sản, hoa quả & giải phẫu quả
-    "durian": ["durian fruit", "spiky fruit"],
+    # Nông sản, hoa quả & giải phẫu quả nhiệt đới
+    "durian": ["durian fruit with sharp thorns and stem", "spiky durian with thick green thorns", "durian with thorns", "fresh durian fruit"],
+    "thorn": ["fruit thorns", "spiky thorn", "thorny rind", "spike"],
+    "flesh": ["yellow fruit flesh", "creamy durian flesh", "fruit pulp"],
+    "stem": ["fruit stem", "plant stalk"],
+    "rind": ["thick fruit rind", "fruit husk"],
+    "peel": ["fruit peel", "citrus peel"],
+    "fruit": ["fresh fruit", "ripe produce"],
     "grapes": ["cluster of grapes", "grape vine"],
     "apple": ["fresh apple", "red apple"],
     "banana": ["ripe banana", "yellow banana"],
@@ -62,12 +68,32 @@ CANONICAL_PROMPT_ENSEMBLES: Dict[str, List[str]] = {
     "mango": ["ripe mango", "mango fruit"],
     "lemon": ["sour lemon fruit", "yellow lemon"],
     "strawberry": ["fresh strawberry", "ripe berry"],
-    "thorn": ["fruit thorns", "thorny rind", "sharp spike"],
-    "flesh": ["yellow fruit flesh", "fruit pulp"],
-    "stem": ["fruit stem", "plant stalk"],
-    "rind": ["thick fruit rind", "fruit husk"],
-    "peel": ["fruit peel", "citrus peel"],
-    "fruit": ["fresh fruit", "ripe produce"],
+    "pineapple": ["pineapple fruit with leafy green crown", "fresh sliced pineapple with crown"],
+    "sugar apple": ["sugar apple fruit", "custard apple"],
+    "custard apple": ["custard apple fruit", "sugar apple"],
+    "soursop": ["soursop fruit"],
+
+    # Dụng cụ, Dao kéo & Văn phòng phẩm (Tools, Cutlery & Stationery)
+    "scissors": ["pair of scissors", "cutting scissors", "hand shears", "scissors"],
+    "shears": ["cutting shears", "pruning shears"],
+    "knife": ["sharp kitchen knife", "cutting knife", "pocket knife", "knife"],
+    "blade": ["metal blade", "cutting edge", "knife blade", "scissors blade"],
+    "handle": ["scissors handle", "tool handle", "grip handle"],
+    "pen": ["writing pen", "ballpoint pen", "ink pen"],
+    "pencil": ["wooden pencil", "graphite pencil"],
+    "ruler": ["measuring ruler", "plastic ruler"],
+    "eraser": ["rubber eraser", "pencil eraser"],
+    "stapler": ["paper stapler", "office stapler"],
+    "hammer": ["claw hammer", "iron hammer"],
+    "screwdriver": ["hand screwdriver", "screw tool"],
+    "pliers": ["cutting pliers", "steel pliers"],
+    "wrench": ["adjustable wrench", "spanner wrench"],
+    "tool": ["hand tool", "work tool", "hardware tool"],
+
+    # Con người & Bộ phận cơ thể (Human anatomy & parts)
+    "hand": ["human hand", "holding hand", "hand with fingers"],
+    "finger": ["human finger", "hand finger"],
+    "nail": ["finger nail", "fingernail"],
 
     # Nấm & Rau củ
     "enoki mushroom": ["enoki mushroom", "white needle mushroom"],
@@ -79,7 +105,7 @@ CANONICAL_PROMPT_ENSEMBLES: Dict[str, List[str]] = {
     "cucumber": ["fresh green cucumber"],
     "cap": ["mushroom cap"],
 
-    # Ẩm thực & Trứng
+    # Ẩm thực, Bàn ăn & Trứng
     "boiled egg": ["boiled chicken egg", "peeled egg"],
     "egg": ["fresh chicken egg", "oval egg"],
     "yolk": ["yellow egg yolk"],
@@ -92,10 +118,13 @@ CANONICAL_PROMPT_ENSEMBLES: Dict[str, List[str]] = {
     "plate": ["ceramic dinner plate"],
     "meat": ["cooked meat", "grilled beef"],
     "cup": ["ceramic coffee cup", "drinking mug"],
+    "cup handle": ["cup handle", "mug handle"],
     "bottle": ["plastic water bottle", "beverage bottle"],
     "wine": ["glass of red wine", "wine bottle"],
+    "spoon": ["metal spoon", "soup spoon"],
+    "fork": ["table fork", "dinner fork"],
 
-    # Công nghệ & Đồ dùng
+    # Công nghệ & Đồ dùng cá nhân
     "laptop": ["laptop computer", "notebook computer"],
     "screen": ["computer monitor screen", "display screen"],
     "keyboard": ["computer keyboard keys"],
@@ -103,9 +132,16 @@ CANONICAL_PROMPT_ENSEMBLES: Dict[str, List[str]] = {
     "phone": ["smartphone device", "mobile cell phone"],
     "backpack": ["school backpack", "travel backpack"],
     "book": ["open book", "paper notebook"],
-    "pen": ["writing pen"],
     "desk": ["wooden office desk"],
     "chair": ["office chair", "wooden chair"],
+    "glasses": ["pair of eyeglasses", "spectacles", "sunglasses"],
+    "watch": ["wrist watch", "analog wristwatch"],
+    "clock": ["wall clock", "alarm clock"],
+    "shoes": ["pair of shoes", "leather shoes", "sneakers"],
+    "shoe": ["single shoe", "leather shoe", "footwear"],
+    "hat": ["sun hat", "baseball cap"],
+    "shirt": ["cotton shirt", "t-shirt clothes"],
+    "umbrella": ["rain umbrella", "folded umbrella"],
 
     # Phương tiện giao thông
     "motorcycle": ["motorcycle motorbike", "motor scooter"],
@@ -139,25 +175,20 @@ for _canon, _prompts in CANONICAL_PROMPT_ENSEMBLES.items():
         PROMPT_TO_CANONICAL[_p] = _canon
         PROMPT_TO_CANONICAL[_p.lower()] = _canon
 
-# Universal Balanced 35-Prompt Anchor Ensemble for Open-World Scans
-UNIVERSAL_ANCHOR_PROMPTS: List[str] = [
-    # Nông sản & Hoa quả nhiệt đới
-    "durian fruit", "spiky fruit", "fruit thorns", "yellow fruit flesh",
-    "cluster of grapes", "fresh apple", "ripe banana", "fresh fruit",
-    # Nấm & Rau củ
-    "enoki mushroom", "fresh edible mushroom", "fresh vegetables",
-    # Trứng & Bữa ăn
-    "boiled chicken egg", "peeled egg", "yellow egg yolk", "cracked eggshell",
-    "savory hamburger", "loaf of bread", "prepared food dish",
-    # Công nghệ & Đồ dùng
-    "laptop computer", "computer monitor screen", "computer keyboard keys",
-    "smartphone device", "school backpack", "ceramic coffee cup", "office chair",
-    # Phương tiện
-    "motorcycle motorbike", "rubber wheel tire", "pedal bicycle", "passenger car automobile",
+# Universal Balanced Primary Anchors for Open-World Scans
+PRIMARY_UNIVERSAL_ANCHORS: List[str] = [
+    # Dụng cụ & Đồ dùng
+    "pair of scissors", "sharp kitchen knife", "writing pen", "school backpack", "ceramic coffee cup",
+    # Công nghệ
+    "laptop computer", "smartphone device", "computer monitor screen", "computer keyboard keys", "office chair",
+    # Nông sản & Thực phẩm
+    "durian fruit with sharp thorns and stem", "cluster of grapes", "fresh apple", "ripe banana", "boiled chicken egg", "savory hamburger",
+    # Phương tiện & Con người
+    "motorcycle motorbike", "passenger car automobile", "pedal bicycle", "human hand",
     # Động vật & Thiên nhiên
-    "domestic pet cat", "domestic pet dog",
-    "rocky mountain peak", "outdoor green tree", "green tree leaf", "blooming flower petal", "potted house plant"
+    "domestic pet cat", "domestic pet dog", "rocky mountain peak", "outdoor green tree", "blooming flower petal"
 ]
+UNIVERSAL_ANCHOR_PROMPTS = PRIMARY_UNIVERSAL_ANCHORS
 
 
 class LocalOwlVitEngine:
@@ -732,11 +763,45 @@ class LocalOwlVitEngine:
             vn = "Chú chó thân thiện và tinh nghịch mang lại bầu không khí vui vẻ, tràn đầy sức sống."
             return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
 
-        # 10. Công nghệ & Ba lô (Laptop, Phone & Backpack)
-        if primary_word in ["laptop", "computer", "keyboard", "monitor", "screen", "mouse", "phone"]:
+        # 10. Dụng cụ, Dao kéo & Văn phòng phẩm (Tools, Cutlery & Stationery)
+        tool_tokens = ["scissors", "knife", "shears", "blade", "tool", "pen", "pencil", "hammer", "pliers", "wrench", "screwdriver", "hand", "finger"]
+        if primary_word in tool_tokens:
+            if primary_word in ["scissors", "shears"]:
+                has_hand = any(w in ["hand", "finger"] for w in words)
+                if has_hand:
+                    en = "A sharp pair of scissors held firmly in hand, highlighting its metallic cutting blades and ergonomic handle."
+                    vn = "Cây kéo sắc bén được cầm chắc trên tay, làm nổi bật lưỡi cắt kim loại và phần tay cầm công thái học."
+                else:
+                    en = "A clear display of a pair of scissors, showcasing its sharp cutting blades and pivot screw."
+                    vn = "Hình ảnh rõ nét về cây kéo, làm nổi bật hai lưỡi cắt sắc bén và ốc chốt trục quay."
+            elif primary_word in ["knife", "blade"]:
+                en = "A sharp cutting instrument with a finely honed blade, designed for precision cutting."
+                vn = "Dụng cụ cắt sắc bén với phần lưỡi được mài giũa tỉ mỉ, phục vụ việc cắt gọt chuẩn xác."
+            elif primary_word in ["pen", "pencil"]:
+                en = "A classic writing instrument neatly positioned, ready for creative or academic work."
+                vn = "Dụng cụ viết được đặt ngay ngắn, sẵn sàng cho công việc sáng tạo hay học tập."
+            elif primary_word in ["hand", "finger"]:
+                en = "A human hand captured in a natural gesture, displaying clear skin texture and finger posture."
+                vn = "Bàn tay con người với cử chỉ tự nhiên, thể hiện rõ đường nét và tư thế các ngón tay."
+            else:
+                en = f"A sturdy {top_name.lower()} displayed with clear functional details and solid construction."
+                vn = f"Dụng cụ {top_vn.lower()} chắc chắn với các chi tiết cơ khí và công năng rõ ràng."
+            return {
+                "en": en,
+                "vn": vn,
+                "audio_text": en,
+                "key_details": [w for w in tool_tokens if w in words] or words[:3]
+            }
+
+        # 11. Công nghệ & Ba lô (Laptop, Phone & Backpack)
+        if primary_word in ["laptop", "computer", "keyboard", "monitor", "screen", "mouse"]:
             en = "A modern digital workspace thoughtfully arranged with an illuminated display screen and keyboard."
             vn = "Góc làm việc công nghệ hiện đại với màn hình hiển thị sáng rõ và bàn phím ngăn nắp."
             return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
+        if primary_word == "phone":
+            en = "A modern mobile phone device, displaying clean geometric edges and sleek design."
+            vn = "Chiếc điện thoại di động thông minh với các đường nét thiết kế hiện đại, thanh thoát."
+            return {"en": en, "vn": vn, "audio_text": en, "key_details": ["phone"]}
         if primary_word in ["backpack", "zipper", "strap", "buckle"]:
             en = "A sturdy backpack designed for travel, featuring durable zippers, shoulder straps, and storage compartments."
             vn = "Chiếc ba lô du lịch bền chắc với các khóa kéo, quai đeo vai êm ái và ngăn chứa đồ tiện lợi."
@@ -829,9 +894,9 @@ class LocalOwlVitEngine:
                 pil_img = pil_img.resize((int(orig_w * scale), int(orig_h * scale)), Image.Resampling.BILINEAR)
             img_width, img_height = pil_img.size
 
-            # 1.1 Trích xuất vector nhúng đặc trưng:
-            # Nếu ở chế độ 'reticle' (Quét theo tâm hình tròn), crop vùng vòng đỏ (kèm 15% padding)
-            # để trích xuất vector tập trung đúng vào vật thể người dùng đang ngắm!
+            # 1.1 Xác định vùng trích xuất đặc trưng & cắt Reticle ROI (nếu có)
+            target_feature_img = pil_img
+            reticle_crop_img = None
             if scan_mode == "reticle" and reticle_roi and len(reticle_roi) == 4:
                 rx1, ry1, rx2, ry2 = reticle_roi
                 rw = rx2 - rx1
@@ -848,13 +913,9 @@ class LocalOwlVitEngine:
                 )
                 if crop_box[2] > crop_box[0] + 10 and crop_box[3] > crop_box[1] + 10:
                     reticle_crop_img = pil_img.crop(crop_box)
-                    v_img = adaptation_manager.extract_image_embedding(self.model, self.processor, reticle_crop_img, self.device)
-                else:
-                    v_img = adaptation_manager.extract_image_embedding(self.model, self.processor, pil_img, self.device)
-            else:
-                v_img = adaptation_manager.extract_image_embedding(self.model, self.processor, pil_img, self.device)
+                    target_feature_img = reticle_crop_img
 
-            # 2. Xây dựng danh sách text queries đa miền (Universal Prompt Ensembling & Few-Shot Cache)
+            # 2. Xây dựng danh sách text queries đa miền (Universal Dynamic Retrieval & Few-Shot Cache)
             cached_override = None
             prompt_to_canon = dict(PROMPT_TO_CANONICAL)
 
@@ -862,17 +923,6 @@ class LocalOwlVitEngine:
                 raw_queries = custom_queries
                 prompt_to_canon = {q: q for q in raw_queries}
             else:
-                # Tra cứu Few-Shot Cache
-                _, cached_match = adaptation_manager.prepare_dynamic_queries(
-                    image_embedding=v_img,
-                    target_category=target_category,
-                    domain=domain,
-                    top_k=20,
-                    granularity=granularity
-                )
-                if cached_match and (not target_category or cached_match.get("word") == target_category or cached_match.get("category") == target_category):
-                    cached_override = cached_match
-
                 candidate_prompts = []
 
                 # A. Nếu người dùng chọn danh mục cụ thể hoặc có gợi ý mục tiêu (target_category)
@@ -897,23 +947,55 @@ class LocalOwlVitEngine:
                                     candidate_prompts.append(p_name)
                                     prompt_to_canon[p_name] = p_name
 
-                # B. Chế độ Toàn cảnh Đa miền (Universal Open-World Scan: target_category=None)
-                if not candidate_prompts:
-                    candidate_prompts = list(UNIVERSAL_ANCHOR_PROMPTS)
+                # B. Chế độ Toàn cảnh Đa miền Siêu nhạy (Universal Dynamic Patch Retrieval qua toàn bộ 5.957 từ vựng)
+                else:
+                    dynamic_words, cached_match, _ = adaptation_manager.prepare_dynamic_queries_from_patches(
+                        model=self.model,
+                        processor=self.processor,
+                        pil_image=target_feature_img,
+                        device=self.device,
+                        target_category=target_category,
+                        domain=domain,
+                        top_k=16,
+                        granularity=granularity
+                    )
+                    if cached_match:
+                        cached_override = cached_match
 
-                # C. Bổ sung từ Few-Shot Cache nếu có
+                    # Mở rộng dynamic candidates qua CANONICAL_PROMPT_ENSEMBLES
+                    for dw in dynamic_words:
+                        dw_str = str(dw).strip().lower()
+                        if dw_str in CANONICAL_PROMPT_ENSEMBLES:
+                            for ep in CANONICAL_PROMPT_ENSEMBLES[dw_str]:
+                                if ep not in candidate_prompts:
+                                    candidate_prompts.append(ep)
+                        else:
+                            if dw_str not in candidate_prompts:
+                                candidate_prompts.append(dw_str)
+                                prompt_to_canon[dw_str] = dw_str
+
+                    # Kết hợp các Universal Anchors cốt lõi để đảm bảo độ phủ 100%
+                    for anchor in PRIMARY_UNIVERSAL_ANCHORS:
+                        if anchor not in candidate_prompts:
+                            candidate_prompts.append(anchor)
+                        if len(candidate_prompts) >= 34:
+                            break
+
+                # C. Bổ sung từ Few-Shot Cache nếu có (ưu tiên hàng đầu)
                 if cached_override:
                     c_word = cached_override["word"]
                     if c_word in CANONICAL_PROMPT_ENSEMBLES:
-                        for cp in CANONICAL_PROMPT_ENSEMBLES[c_word]:
-                            if cp not in candidate_prompts:
-                                candidate_prompts.insert(0, cp)
+                        for cp in reversed(CANONICAL_PROMPT_ENSEMBLES[c_word]):
+                            if cp in candidate_prompts:
+                                candidate_prompts.remove(cp)
+                            candidate_prompts.insert(0, cp)
                     else:
-                        if c_word not in candidate_prompts:
-                            candidate_prompts.insert(0, c_word)
-                            prompt_to_canon[c_word] = c_word
+                        if c_word in candidate_prompts:
+                            candidate_prompts.remove(c_word)
+                        candidate_prompts.insert(0, c_word)
+                        prompt_to_canon[c_word] = c_word
 
-                raw_queries = candidate_prompts[:38]
+                raw_queries = candidate_prompts[:36]
 
             # Thêm tiền tố mô tả tự nhiên để Vision-Language matching tốt hơn
             formatted_texts = [f"a photo of a {q.strip()}" for q in raw_queries]
@@ -1084,9 +1166,50 @@ class LocalOwlVitEngine:
                 detected_parts = candidates_list[:max_results]
 
             # Triệt tiêu nhãn chung chung mơ hồ ("food", "produce", "object") nếu đã có nhãn cụ thể
-            has_specific_object = any(p["word"] in ["egg", "boiled egg", "peeled egg", "eggshell", "yolk", "durian", "apple", "banana", "grapes"] for p in detected_parts)
+            has_specific_object = any(p["word"] in ["egg", "boiled egg", "peeled egg", "eggshell", "yolk", "durian", "apple", "banana", "grapes", "scissors"] for p in detected_parts)
             if has_specific_object and len(detected_parts) > 1:
                 detected_parts = [p for p in detected_parts if p["word"] not in ["food", "produce", "object", "item"]]
+
+            # 6.06 LỌC PHÂN CẤP HỌC THUẬT (PART-HIERARCHY SEMANTIC FILTERING)
+            # Triệt tiêu các nhãn xung đột nằm lọt bên trong vật thể chủ đạo mà không thuộc giải phẫu của nó
+            dominant_macro = None
+            for p in detected_parts:
+                w = p["word"]
+                if (w in OBJECT_PARTS_TAXONOMY or w in ["scissors", "durian", "laptop", "car", "bicycle", "backpack", "shoes", "cat", "dog"]) and p["confidence"] >= 0.24:
+                    dominant_macro = p
+                    break
+
+            if dominant_macro:
+                m_word = dominant_macro["word"]
+                m_box = dominant_macro["normalized_box"]
+                valid_subparts = {m_word, "hand", "finger"}
+                if m_word in OBJECT_PARTS_TAXONOMY:
+                    valid_subparts.update(OBJECT_PARTS_TAXONOMY[m_word].get("parts", {}).keys())
+
+                filtered_hierarchy = []
+                for p in detected_parts:
+                    p_word = p["word"]
+                    if p == dominant_macro or p_word in valid_subparts:
+                        filtered_hierarchy.append(p)
+                        continue
+
+                    # Tính tỉ lệ lọt vào vật thể chủ đạo (Containment)
+                    p_box = p["normalized_box"]
+                    p_area = max(1e-6, (p_box["xmax"] - p_box["xmin"]) * (p_box["ymax"] - p_box["ymin"]))
+                    ix1 = max(m_box["xmin"], p_box["xmin"])
+                    iy1 = max(m_box["ymin"], p_box["ymin"])
+                    ix2 = min(m_box["xmax"], p_box["xmax"])
+                    iy2 = min(m_box["ymax"], p_box["ymax"])
+                    iw = max(0.0, ix2 - ix1)
+                    ih = max(0.0, iy2 - iy1)
+                    containment = (iw * ih) / p_area
+
+                    if containment > 0.40:
+                        continue
+                    filtered_hierarchy.append(p)
+
+                if len(filtered_hierarchy) > 0:
+                    detected_parts = filtered_hierarchy
 
             # 6.1 Áp dụng Few-Shot Override an toàn (Chống ngộ nhận và cache poisoning)
             if cached_override and len(detected_parts) > 0:
@@ -1127,13 +1250,36 @@ class LocalOwlVitEngine:
                 })
                 primary_obj = cached_word
 
-            # 6.2 Kiểm tra Ngưỡng Loại Trừ Rejection Threshold theo Mục 14.2
+            # 6.2 Tính điểm Nổi bật Thị giác & Xác định Chủ thể Chính (Visual Prominence & Dominant Subject)
             max_conf = max([p["confidence"] for p in detected_parts]) if detected_parts else 0.0
             is_rejected = False
             rejection_message = None
 
             if any(p.get("few_shot_matched") for p in detected_parts):
                 primary_obj = detected_parts[0]["word"]
+            elif detected_parts and not target_category:
+                prominence = {}
+                for p in detected_parts:
+                    w = p["word"]
+                    bx = p.get("normalized_box", {})
+                    cx = (bx.get("xmin", 0.5) + bx.get("xmax", 0.5)) / 2.0
+                    cy = (bx.get("ymin", 0.5) + bx.get("ymax", 0.5)) / 2.0
+                    dist_c = ((cx - 0.5)**2 + (cy - 0.5)**2)**0.5
+                    center_weight = max(0.5, 1.0 - dist_c)
+                    prominence[w] = prominence.get(w, 0.0) + p.get("confidence", 0.0) * center_weight
+
+                dominant_word = max(prominence, key=prominence.get)
+                primary_obj = dominant_word
+
+                # Sắp xếp lại detected_parts: đưa các instances của dominant_word và các bộ phận liên quan lên đầu
+                valid_rel = {dominant_word, "hand", "finger"}
+                if dominant_word in OBJECT_PARTS_TAXONOMY:
+                    valid_rel.update(OBJECT_PARTS_TAXONOMY[dominant_word].get("parts", {}).keys())
+
+                detected_parts.sort(key=lambda p: (
+                    0 if p["word"] == dominant_word else (1 if p["word"] in valid_rel else 2),
+                    -p["confidence"]
+                ))
             else:
                 primary_obj = target_category or (detected_parts[0]["word"] if detected_parts else "unknown")
 

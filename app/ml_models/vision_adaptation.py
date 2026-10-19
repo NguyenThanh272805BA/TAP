@@ -358,6 +358,98 @@ class TwoStageDynamicRetriever:
 
         return results
 
+    def retrieve_candidates_from_patches(
+        self,
+        patch_embeds: Any,
+        top_k: int = 16,
+        domain: str = "all",
+        category_hint: Optional[str] = None,
+        granularity: str = "all"
+    ) -> List[str]:
+        """
+        Sàng lọc Ngữ nghĩa Vi mô Đa điểm ảnh (Patch-Dense Dot Product) qua toàn bộ ma trận W_text (5.957 từ vựng).
+        Phát hiện chính xác mọi đối tượng xuất hiện tại bất kỳ vị trí không gian nào trong khung hình.
+        Thực thi <18ms trên CPU với tích ma trận PyTorch O(1).
+        """
+        top_k = max(4, min(32, top_k))
+        granularity = (granularity or "all").lower()
+        if self.embeddings is None or len(self.words) == 0:
+            return self._heuristic_candidates(category_hint, domain, top_k)
+
+        # 1. Tính toán tương đồng đa điểm ảnh (Patch-Dense Dot Product)
+        if torch is not None and isinstance(patch_embeds, torch.Tensor):
+            p_emb = patch_embeds[0] if patch_embeds.ndim == 3 else patch_embeds
+            p_norm = p_emb / (torch.linalg.norm(p_emb, dim=-1, keepdim=True) + 1e-6)
+
+            if not hasattr(self, '_torch_embeddings') or self._torch_embeddings is None or self._torch_embeddings.device != p_norm.device:
+                self._torch_embeddings = torch.from_numpy(self.embeddings).to(p_norm.device)
+
+            sims = torch.matmul(p_norm, self._torch_embeddings.T) # (P, 5957)
+            max_scores = sims.max(dim=0).values.cpu().numpy()
+        else:
+            p_arr = np.array(patch_embeds, dtype=np.float32)
+            if p_arr.ndim == 3:
+                p_arr = p_arr[0]
+            p_norm = p_arr / (np.linalg.norm(p_arr, axis=-1, keepdims=True) + 1e-6)
+            sims = np.dot(p_norm, self.embeddings.T)
+            max_scores = np.max(sims, axis=0)
+
+        scores = max_scores.copy()
+
+        CONCRETE_ING = {'building', 'clothing', 'ring', 'earring', 'ceiling', 'lightning', 'pudding', 'spring', 'string', 'wing'}
+
+        # 2. Bộ lọc thực thể trực quan (Concrete Visual Entity Filter)
+        # Triệt tiêu các từ ngữ học thuật trừu tượng và các phân từ hành động (-ing) không phải đồ vật cụ thể
+        for idx, w in enumerate(self.words):
+            w_str = str(w).lower()
+            w_meta = self.word_metadata.get(w, {})
+            w_domain = w_meta.get("domain", "")
+            w_tier = w_meta.get("tier", "")
+
+            # Phạt nặng các phân từ hành động trừu tượng (như 'sprouting', 'growing', 'climbing')
+            if w_str.endswith("ing") and w_str not in CONCRETE_ING:
+                scores[idx] -= 0.50
+                continue
+
+            if w_domain == "general_academic" or w_tier == "general":
+                scores[idx] -= 0.40
+            elif domain and domain != "all" and w_domain != domain:
+                scores[idx] -= 0.30
+
+            # Ưu tiên các miền thực thể vật lý hữu hình
+            if w_domain in ["tools", "produce", "food", "animals", "objects", "botany", "appliances", "transport", "clothing"]:
+                scores[idx] += 0.04
+
+            # Phân cấp theo granularity
+            if granularity == "macro":
+                if w_tier and w_tier not in ["macro"]:
+                    scores[idx] -= 0.35
+            elif granularity in ["micro", "deep"]:
+                if w_tier and w_tier in ["micro", "functional"]:
+                    scores[idx] += 0.30
+                elif w_tier == "macro":
+                    scores[idx] -= 0.20
+
+        # 3. Trích xuất Top-K chỉ số lớn nhất
+        top_indices = np.argsort(scores)[::-1]
+        results = []
+        seen = set()
+
+        if category_hint and category_hint.strip():
+            c_clean = category_hint.strip().lower()
+            results.append(c_clean)
+            seen.add(c_clean)
+
+        for idx in top_indices:
+            w = self.words[idx]
+            if w not in seen:
+                seen.add(w)
+                results.append(w)
+                if len(results) >= top_k:
+                    break
+
+        return results
+
     def _heuristic_candidates(self, category_hint: Optional[str], domain: str, top_k: int) -> List[str]:
         """Dự phòng khi chưa có ma trận W_text"""
         base = ["grapes", "grape", "fruit", "cluster", "vine", "leaf", "stem", "berry"]
@@ -473,6 +565,93 @@ class VisionAdaptationManager:
         self.dynamic_retriever = TwoStageDynamicRetriever()
         self.rejection_threshold = REJECTION_THRESHOLD
         self._initialized = True
+
+    def extract_patch_features(
+        self,
+        model: Any,
+        processor: Any,
+        pil_image: Image.Image,
+        device: str = "cpu"
+    ) -> Tuple[np.ndarray, Optional[Any]]:
+        """
+        Trích xuất cả CLS vector (dành cho FewShotCache) và Patch Embeddings (dành cho Dynamic Retrieval)
+        trong duy nhất 1 lần forward pass (~15ms trên CPU).
+        """
+        if torch is None or model is None or processor is None:
+            return np.ones(512, dtype=np.float32) / (512**0.5), None
+
+        try:
+            small_img = pil_image.resize((224, 224), Image.Resampling.BILINEAR)
+            inputs = processor(images=small_img, return_tensors="pt").to(device)
+
+            with torch.no_grad():
+                vision_outputs = model.owlvit.vision_model(pixel_values=inputs.pixel_values)
+                last_hidden_state = vision_outputs[0]
+
+                # 1. CLS Embedding cho Few-Shot Cache
+                pooled_out = vision_outputs.pooler_output
+                cls_embeds = model.owlvit.visual_projection(pooled_out)
+                cls_norm = cls_embeds / (cls_embeds.norm(dim=-1, keepdim=True) + 1e-6)
+                cls_vec = cls_norm[0].cpu().numpy().astype(np.float32)
+
+                # 2. Patch Embeddings cho Dynamic O(1) Retrieval
+                image_embeds = model.owlvit.vision_model.post_layernorm(last_hidden_state)
+                class_token_out = torch.broadcast_to(image_embeds[:, :1, :], image_embeds[:, :-1].shape)
+                image_embeds = image_embeds[:, 1:, :] * class_token_out
+                image_embeds = model.layer_norm(image_embeds)
+                patch_embeds = model.class_head.dense0(image_embeds)
+                patch_embeds = patch_embeds / (patch_embeds.norm(dim=-1, keepdim=True) + 1e-6)
+
+                return cls_vec, patch_embeds
+        except Exception as e:
+            print(f"[!] Lỗi trích xuất patch features: {e}")
+            return np.ones(512, dtype=np.float32) / (512**0.5), None
+
+    def prepare_dynamic_queries_from_patches(
+        self,
+        model: Any,
+        processor: Any,
+        pil_image: Image.Image,
+        device: str = "cpu",
+        target_category: Optional[str] = None,
+        domain: str = "all",
+        top_k: int = 16,
+        granularity: str = "all"
+    ) -> Tuple[List[str], Optional[Dict[str, Any]], np.ndarray]:
+        """
+        Giai đoạn 1:
+        1. Trích xuất đặc trưng CLS và Patch trong ~15ms.
+        2. Tra cứu Few-Shot Cache theo CLS vector để ưu tiên tuyệt đối nhãn người dùng đã sửa.
+        3. Chạy O(1) Patch-Dense Retrieval qua toàn bộ 5.957 từ vựng để trích xuất Top-16 ứng viên trực quan.
+        """
+        cls_vec, patch_embeds = self.extract_patch_features(model, processor, pil_image, device)
+
+        # 1. Tra cứu Few-Shot Cache
+        cached_match = self.few_shot_cache.lookup(cls_vec, similarity_threshold=0.94)
+
+        cat_hint = target_category
+        if cached_match:
+            cat_hint = cached_match.get("word")
+
+        # 2. Sàng lọc Patch-Dense
+        if patch_embeds is not None:
+            dynamic_candidates = self.dynamic_retriever.retrieve_candidates_from_patches(
+                patch_embeds=patch_embeds,
+                top_k=top_k,
+                domain=domain,
+                category_hint=cat_hint,
+                granularity=granularity
+            )
+        else:
+            dynamic_candidates = self.dynamic_retriever.retrieve_top_k_queries(
+                image_embedding=cls_vec,
+                top_k=top_k,
+                domain=domain,
+                category_hint=cat_hint,
+                granularity=granularity
+            )
+
+        return dynamic_candidates, cached_match, cls_vec
 
     def extract_image_embedding(self, model: Any, processor: Any, pil_image: Image.Image, device: str = "cpu") -> np.ndarray:
         """

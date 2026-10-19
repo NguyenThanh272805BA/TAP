@@ -265,6 +265,27 @@ OBJECT_PARTS_TAXONOMY: Dict[str, Dict[str, Any]] = {
             "barrel": {"vn": "Thân bút", "cefr": "B1", "tier": "functional"}
         }
     },
+    "scissors": {
+        "vn_name": "Cây kéo",
+        "cefr": "A2",
+        "domain": "tools",
+        "parts": {
+            "blade": {"vn": "Lưỡi kéo", "cefr": "B1", "tier": "functional"},
+            "handle": {"vn": "Tay cầm kéo", "cefr": "A2", "tier": "functional"},
+            "screw": {"vn": "Ốc chốt kéo", "cefr": "B1", "tier": "micro"},
+            "hand": {"vn": "Bàn tay cầm", "cefr": "A1", "tier": "macro"}
+        }
+    },
+    "knife": {
+        "vn_name": "Con dao",
+        "cefr": "A1",
+        "domain": "tools",
+        "parts": {
+            "blade": {"vn": "Lưỡi dao", "cefr": "B1", "tier": "functional"},
+            "handle": {"vn": "Chuôi dao", "cefr": "A2", "tier": "functional"},
+            "tip": {"vn": "Mũi dao", "cefr": "B1", "tier": "micro"}
+        }
+    },
     "desk": {
         "vn_name": "Bàn làm việc",
         "cefr": "A1",
