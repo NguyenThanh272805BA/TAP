@@ -107,7 +107,7 @@ class FewShotVectorCache:
         except Exception as e:
             print(f"[!] Lỗi lưu FewShotCache: {e}")
 
-    def lookup(self, query_vec: np.ndarray, similarity_threshold: float = 0.88) -> Optional[Dict[str, Any]]:
+    def lookup(self, query_vec: np.ndarray, similarity_threshold: float = 0.94) -> Optional[Dict[str, Any]]:
         """
         Tìm kiếm K-Nearest Neighbor (K=1) trong bộ nhớ nhúng vector cục bộ.
         Áp dụng Mean-Centering chuẩn hóa loại bỏ hoàn toàn anisotropy của Vision Transformer.
@@ -514,7 +514,7 @@ class VisionAdaptationManager:
         3. Nếu chưa: chạy O(1) Sàng lọc Ngữ nghĩa Toàn cục để lấy Top-16 dynamic queries.
         """
         # 1. Tra cứu Few-Shot Cache
-        cached_match = self.few_shot_cache.lookup(image_embedding, similarity_threshold=0.88)
+        cached_match = self.few_shot_cache.lookup(image_embedding, similarity_threshold=0.94)
         if cached_match:
             cached_word = cached_match["word"]
             # Đặt từ đã hiệu chuẩn lên hàng đầu tiên

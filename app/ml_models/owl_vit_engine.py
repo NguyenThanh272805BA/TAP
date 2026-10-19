@@ -48,6 +48,118 @@ MODEL_DIR = os.path.join(os.path.dirname(__file__), 'saved_models', 'owlvit')
 DEFAULT_MODEL_ID = "google/owlvit-base-patch32"
 
 
+# =========================================================================
+# UNIVERSAL PROMPT ENSEMBLE SYSTEM & CANONICAL MAPPING
+# =========================================================================
+CANONICAL_PROMPT_ENSEMBLES: Dict[str, List[str]] = {
+    # Nông sản, hoa quả & giải phẫu quả
+    "durian": ["durian fruit", "spiky fruit"],
+    "grapes": ["cluster of grapes", "grape vine"],
+    "apple": ["fresh apple", "red apple"],
+    "banana": ["ripe banana", "yellow banana"],
+    "watermelon": ["sliced watermelon", "watermelon"],
+    "orange": ["fresh orange fruit", "citrus orange"],
+    "mango": ["ripe mango", "mango fruit"],
+    "lemon": ["sour lemon fruit", "yellow lemon"],
+    "strawberry": ["fresh strawberry", "ripe berry"],
+    "thorn": ["fruit thorns", "thorny rind", "sharp spike"],
+    "flesh": ["yellow fruit flesh", "fruit pulp"],
+    "stem": ["fruit stem", "plant stalk"],
+    "rind": ["thick fruit rind", "fruit husk"],
+    "peel": ["fruit peel", "citrus peel"],
+    "fruit": ["fresh fruit", "ripe produce"],
+
+    # Nấm & Rau củ
+    "enoki mushroom": ["enoki mushroom", "white needle mushroom"],
+    "mushroom": ["fresh edible mushroom", "wild mushroom"],
+    "vegetable": ["fresh vegetables", "leafy green vegetable"],
+    "broccoli": ["fresh broccoli crown"],
+    "carrot": ["orange carrot root"],
+    "tomato": ["ripe red tomato"],
+    "cucumber": ["fresh green cucumber"],
+    "cap": ["mushroom cap"],
+
+    # Ẩm thực & Trứng
+    "boiled egg": ["boiled chicken egg", "peeled egg"],
+    "egg": ["fresh chicken egg", "oval egg"],
+    "yolk": ["yellow egg yolk"],
+    "eggshell": ["cracked eggshell", "broken eggshell fragment"],
+    "burger": ["savory hamburger", "burger sandwich"],
+    "bread": ["loaf of bread", "sliced bread"],
+    "pizza": ["slice of pizza"],
+    "dish": ["prepared food dish", "plate of meal"],
+    "bowl": ["noodle bowl", "soup bowl"],
+    "plate": ["ceramic dinner plate"],
+    "meat": ["cooked meat", "grilled beef"],
+    "cup": ["ceramic coffee cup", "drinking mug"],
+    "bottle": ["plastic water bottle", "beverage bottle"],
+    "wine": ["glass of red wine", "wine bottle"],
+
+    # Công nghệ & Đồ dùng
+    "laptop": ["laptop computer", "notebook computer"],
+    "screen": ["computer monitor screen", "display screen"],
+    "keyboard": ["computer keyboard keys"],
+    "mouse": ["computer mouse"],
+    "phone": ["smartphone device", "mobile cell phone"],
+    "backpack": ["school backpack", "travel backpack"],
+    "book": ["open book", "paper notebook"],
+    "pen": ["writing pen"],
+    "desk": ["wooden office desk"],
+    "chair": ["office chair", "wooden chair"],
+
+    # Phương tiện giao thông
+    "motorcycle": ["motorcycle motorbike", "motor scooter"],
+    "bicycle": ["pedal bicycle", "cycling bike"],
+    "car": ["passenger car automobile"],
+    "wheel": ["rubber wheel tire"],
+    "handlebar": ["motorcycle handlebar"],
+
+    # Động vật & Thú cưng
+    "cat": ["domestic pet cat", "feline kitten"],
+    "dog": ["domestic pet dog", "canine puppy"],
+    "bird": ["wild flying bird"],
+    "whisker": ["cat whiskers"],
+    "paw": ["animal paw"],
+
+    # Thiên nhiên & Cảnh quan
+    "mountain": ["rocky mountain peak", "mountain range"],
+    "tree": ["outdoor green tree", "tree canopy"],
+    "leaf": ["green tree leaf", "plant leaf"],
+    "flower": ["blooming flower petal"],
+    "plant": ["potted house plant", "green plant"],
+    "sky": ["open blue sky"],
+    "street": ["urban street road", "pavement"],
+    "building": ["concrete building", "urban house"]
+}
+
+# Inverted mapping: Prompt string -> Canonical dictionary word
+PROMPT_TO_CANONICAL: Dict[str, str] = {}
+for _canon, _prompts in CANONICAL_PROMPT_ENSEMBLES.items():
+    for _p in _prompts:
+        PROMPT_TO_CANONICAL[_p] = _canon
+        PROMPT_TO_CANONICAL[_p.lower()] = _canon
+
+# Universal Balanced 35-Prompt Anchor Ensemble for Open-World Scans
+UNIVERSAL_ANCHOR_PROMPTS: List[str] = [
+    # Nông sản & Hoa quả nhiệt đới
+    "durian fruit", "spiky fruit", "fruit thorns", "yellow fruit flesh",
+    "cluster of grapes", "fresh apple", "ripe banana", "fresh fruit",
+    # Nấm & Rau củ
+    "enoki mushroom", "fresh edible mushroom", "fresh vegetables",
+    # Trứng & Bữa ăn
+    "boiled chicken egg", "peeled egg", "yellow egg yolk", "cracked eggshell",
+    "savory hamburger", "loaf of bread", "prepared food dish",
+    # Công nghệ & Đồ dùng
+    "laptop computer", "computer monitor screen", "computer keyboard keys",
+    "smartphone device", "school backpack", "ceramic coffee cup", "office chair",
+    # Phương tiện
+    "motorcycle motorbike", "rubber wheel tire", "pedal bicycle", "passenger car automobile",
+    # Động vật & Thiên nhiên
+    "domestic pet cat", "domestic pet dog",
+    "rocky mountain peak", "outdoor green tree", "green tree leaf", "blooming flower petal", "potted house plant"
+]
+
+
 class LocalOwlVitEngine:
     """
     KIẾN TRÚC HYBRID VISION PIPELINE ĐA MIỀN TOÀN CẢNH (TAP OMNI-VISION 2026)
@@ -83,6 +195,9 @@ class LocalOwlVitEngine:
         self._last_frame_thumb = None
         self._last_result_cache = None
         self._last_cache_time = 0
+        self._last_cache_mode = None
+        self._last_cache_roi = None
+        self._last_cache_category = None
 
         if not lazy:
             self.load_model()
@@ -195,8 +310,21 @@ class LocalOwlVitEngine:
             return pil_img
 
     @staticmethod
-    def _apply_nms(boxes: List[List[float]], scores: List[float], labels: List[str], iou_threshold: float = 0.45) -> List[int]:
-        """Thuật toán Non-Maximum Suppression (NMS) lọc bớt bounding box trùng lặp"""
+    def _apply_nms(
+        boxes: List[List[float]],
+        scores: List[float],
+        labels: List[str],
+        iou_threshold: float = 0.38,
+        cross_class: bool = True
+    ) -> List[int]:
+        """
+        Thuật toán Non-Maximum Suppression (NMS) lọc bớt bounding box trùng lặp:
+        - cross_class=True (Mặc định): Triệt tiêu triệt để các nhãn đối lập/nhiễu
+          (như mushroom vs durian vs plant) trên cùng một diện tích điểm ảnh (IoU > 0.38).
+          Chỉ giữ lại nhãn có độ tin cậy cao nhất!
+        - Bảo toàn các bộ phận vi mô (micro parts): Các bộ phận con (như thorn, stem, yolk, wheel)
+          có diện tích nhỏ hơn nhiều so với toàn bộ vật thể (IoU < 0.25), chúng không bị triệt tiêu.
+        """
         if len(boxes) == 0:
             return []
 
@@ -230,8 +358,11 @@ class LocalOwlVitEngine:
 
             ovr = inter / (areas[i] + areas[order[1:]] - inter + 1e-6)
 
-            same_label = np.array([labels[idx] == labels[i] for idx in order[1:]])
-            suppress = np.where((ovr > iou_threshold) & same_label)[0]
+            if cross_class:
+                suppress = np.where(ovr > iou_threshold)[0]
+            else:
+                same_label = np.array([labels[idx] == labels[i] for idx in order[1:]])
+                suppress = np.where((ovr > iou_threshold) & same_label)[0]
 
             order = np.delete(order, np.concatenate(([0], suppress + 1)))
 
@@ -474,55 +605,16 @@ class LocalOwlVitEngine:
         meanings = {p['word'].lower(): p.get('meaning', p['word']) for p in detected_parts}
         display_names = {p['word'].lower(): p.get('display_name', p['word'].capitalize()) for p in detected_parts}
 
-        # Trứng luộc, quả trứng & ẩm thực bữa sáng (Eggs & Breakfast)
-        if any(w in ["egg", "boiled egg", "peeled egg", "eggshell", "egg shell", "yolk", "egg white", "egg slice"] for w in words):
-            has_peeled = any(w in ["peeled egg", "boiled egg", "egg white"] for w in words)
-            has_shell = any(w in ["eggshell", "egg shell"] for w in words)
-            has_yolk = any(w in ["yolk", "egg yolk"] for w in words)
-            
-            if has_peeled and has_shell:
-                en = "A focused culinary view of freshly boiled eggs being peeled, showcasing the smooth egg white alongside cracked eggshell fragments and golden yolks."
-                vn = "Góc nhìn ẩm thực cận cảnh những quả trứng luộc đang được bóc vỏ, làm nổi bật lòng trắng mịn màng bên cạnh các mảnh vỏ vỡ và lòng đỏ vàng ươm."
-            elif has_yolk:
-                en = "A clear display of sliced boiled eggs revealing their rich, nutritious yellow yolks and firm egg white."
-                vn = "Hình ảnh rõ nét những quả trứng luộc cắt đôi để lộ phần lòng đỏ ngậy béo giàu dinh dưỡng và lòng trắng săn chắc."
-            else:
-                en = "A detailed culinary view of fresh eggs, highlighting their smooth oval shape and delicate protective shell."
-                vn = "Góc nhìn ẩm thực chi tiết về những quả trứng tươi, làm nổi bật dáng hình bầu dục mịn màng và lớp vỏ mỏng."
-            return {
-                "en": en,
-                "vn": vn,
-                "audio_text": en,
-                "key_details": [w for w in ["boiled egg", "peeled egg", "egg white", "eggshell", "yolk", "egg"] if w in words] or words[:3]
-            }
-
-        # 0.0 Nấm ăn & Nấm kim châm (Mushrooms & Enoki)
-        if any(w in ["enoki mushroom", "enoki", "mushroom", "mushrooms", "fungus"] for w in words):
-            en = "Fresh edible mushrooms neatly bundled, highlighting their slender white stems and tender caps."
-            vn = "Những bó nấm tươi ngon được bó gọn gàng, làm nổi bật thân nấm trắng thanh mảnh và phần mũ nấm mềm mại."
-            return {
-                "en": en,
-                "vn": vn,
-                "audio_text": en,
-                "key_details": [w for w in ["enoki mushroom", "mushroom", "mushrooms", "stem", "cap", "fungus"] if w in words] or words[:3]
-            }
-
-        # 0.05 Rau củ quả tươi (Fresh Vegetables & Produce)
-        if any(w in ["vegetable", "vegetables", "produce", "broccoli", "carrot", "cucumber", "cabbage", "lettuce", "tomato"] for w in words):
-            en = "Wholesome fresh vegetables arranged neatly, displaying crisp textures and rich natural garden nutrients."
-            vn = "Rau củ tươi sạch được sắp xếp gọn gàng, làm nổi bật độ tươi ngon và nguồn dinh dưỡng tự nhiên dồi dào."
-            return {
-                "en": en,
-                "vn": vn,
-                "audio_text": en,
-                "key_details": [w for w in ["vegetable", "vegetables", "produce", "carrot", "tomato"] if w in words] or words[:3]
-            }
+        # Xác định đối tượng thực thể trọng tâm chính (Primary Object)
+        primary_part = detected_parts[0]
+        primary_word = primary_part['word'].lower()
+        all_words = set(words)
 
         # 0. Sầu riêng & Trái cây nhiệt đới có gai (Durian & Spiky Tropical Fruits)
-        if "durian" in words:
+        if primary_word in ["durian", "thorn", "flesh", "pulp", "rind", "spike", "segment"] or ("durian" in all_words and any(p['word'] == 'durian' and p['confidence'] >= 0.12 for p in detected_parts)):
             has_flesh = any(w in ["flesh", "pulp"] for w in words)
             has_thorn = any(w in ["thorn", "spike", "rind", "husk"] for w in words)
-            
+
             if has_flesh:
                 en = "A vivid close-up of ripe durians showing spiky rinds, with one fruit split open to reveal rich, creamy yellow pulp."
                 vn = "Ảnh chụp cận cảnh những quả sầu riêng chín vỏ gai, một quả tách múi để lộ phần cơm vàng ươm, thơm béo ngậy."
@@ -539,29 +631,73 @@ class LocalOwlVitEngine:
                 "key_details": [w for w in ["durian", "thorn", "flesh", "pulp", "rind", "stem"] if w in words] or words[:3]
             }
 
-        # 0.1 Quả na, mãng cầu (Custard apple / Sugar apple / Soursop)
-        if any(w in ["sugar apple", "custard apple", "soursop"] for w in words):
-            en = "A fresh custard apple sliced open to reveal sweet white flesh and dark seeds on a clean background."
-            vn = "Quả na (mãng cầu ta) bổ đôi để lộ múi thịt trắng ngọt và hạt đen nhánh trên nền sạch sẽ."
-            return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
+        # 1. Trứng luộc, quả trứng & ẩm thực bữa sáng (Eggs & Breakfast)
+        if primary_word in ["egg", "boiled egg", "peeled egg", "eggshell", "egg shell", "yolk", "egg white", "egg slice"] or ("boiled egg" in all_words and any(p['word'] == 'boiled egg' and p['confidence'] >= 0.12 for p in detected_parts)):
+            has_peeled = any(w in ["peeled egg", "boiled egg", "egg white"] for w in words)
+            has_shell = any(w in ["eggshell", "egg shell"] for w in words)
+            has_yolk = any(w in ["yolk", "egg yolk"] for w in words)
 
-        # 0.2 Nho & Quả mọng (Grapes & Clusters)
-        if any(w in ["grapes", "grape", "cluster", "vine"] for w in words):
+            if has_peeled and has_shell:
+                en = "A focused culinary view of freshly boiled eggs being peeled, showcasing the smooth egg white alongside cracked eggshell fragments and golden yolks."
+                vn = "Góc nhìn ẩm thực cận cảnh những quả trứng luộc đang được bóc vỏ, làm nổi bật lòng trắng mịn màng bên cạnh các mảnh vỏ vỡ và lòng đỏ vàng ươm."
+            elif has_yolk:
+                en = "A clear display of sliced boiled eggs revealing their rich, nutritious yellow yolks and firm egg white."
+                vn = "Hình ảnh rõ nét những quả trứng luộc cắt đôi để lộ phần lòng đỏ ngậy béo giàu dinh dưỡng và lòng trắng săn chắc."
+            else:
+                en = "A detailed culinary view of fresh eggs, highlighting their smooth oval shape and delicate protective shell."
+                vn = "Góc nhìn ẩm thực chi tiết về những quả trứng tươi, làm nổi bật dáng hình bầu dục mịn màng và lớp vỏ mỏng."
+            return {
+                "en": en,
+                "vn": vn,
+                "audio_text": en,
+                "key_details": [w for w in ["boiled egg", "peeled egg", "egg white", "eggshell", "yolk", "egg"] if w in words] or words[:3]
+            }
+
+        # 2. Nho & Quả mọng (Grapes & Clusters)
+        if primary_word in ["grapes", "grape", "cluster", "vine"] or ("grapes" in all_words and any(p['word'] == 'grapes' and p['confidence'] >= 0.12 for p in detected_parts)):
             en = "A lush, vibrant cluster of fresh grapes radiating natural sweetness in a serene setting."
             vn = "Chùm nho mọng nước tươi ngon lan tỏa vị ngọt tự nhiên trong khung cảnh thanh mát."
             return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
 
-        # 0.3 Hoa quả nói chung (Fresh Fruits)
-        fruit_tokens = ["fruit", "apple", "banana", "mango", "watermelon", "orange", "berry", "seed", "peel"]
-        if any(w in fruit_tokens for w in words):
+        # 3. Quả na, mãng cầu (Custard apple / Sugar apple / Soursop)
+        if primary_word in ["sugar apple", "custard apple", "soursop"]:
+            en = "A fresh custard apple sliced open to reveal sweet white flesh and dark seeds on a clean background."
+            vn = "Quả na (mãng cầu ta) bổ đôi để lộ múi thịt trắng ngọt và hạt đen nhánh trên nền sạch sẽ."
+            return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
+
+        # 4. Nấm ăn & Nấm kim châm (Mushrooms & Enoki)
+        if primary_word in ["enoki mushroom", "enoki", "mushroom", "mushrooms", "fungus"]:
+            en = "Fresh edible mushrooms neatly bundled, highlighting their slender white stems and tender caps."
+            vn = "Những bó nấm tươi ngon được bó gọn gàng, làm nổi bật thân nấm trắng thanh mảnh và phần mũ nấm mềm mại."
+            return {
+                "en": en,
+                "vn": vn,
+                "audio_text": en,
+                "key_details": [w for w in ["enoki mushroom", "mushroom", "mushrooms", "stem", "cap", "fungus"] if w in words] or words[:3]
+            }
+
+        # 5. Hoa quả tươi nói chung (Fresh Fruits)
+        fruit_tokens = ["fruit", "apple", "banana", "mango", "watermelon", "orange", "lemon", "strawberry", "peach", "pear", "berry", "avocado", "papaya"]
+        if primary_word in fruit_tokens:
             detected_fruit_names = [display_names[w] for w in words if w in fruit_tokens]
             names_str = ", ".join(detected_fruit_names[:3])
             en = f"A delightful variety of fresh, ripe fruits including {names_str}, offering rich natural nutrition."
             vn = f"Các loại trái cây tươi chín mọng ngon mắt gồm {names_str}, mang lại nguồn dinh dưỡng dồi dào và tươi mới."
             return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
 
-        # 1. Ẩm thực & Bàn ăn (Culinary & Food)
-        if any(w in ["burger", "sandwich", "food", "dish", "plate", "wine", "meat", "bread"] for w in words):
+        # 6. Rau củ quả tươi (Fresh Vegetables & Produce)
+        if primary_word in ["vegetable", "vegetables", "produce", "broccoli", "carrot", "cucumber", "cabbage", "lettuce", "tomato"]:
+            en = "Wholesome fresh vegetables arranged neatly, displaying crisp textures and rich natural garden nutrients."
+            vn = "Rau củ tươi sạch được sắp xếp gọn gàng, làm nổi bật độ tươi ngon và nguồn dinh dưỡng tự nhiên dồi dào."
+            return {
+                "en": en,
+                "vn": vn,
+                "audio_text": en,
+                "key_details": [w for w in ["vegetable", "vegetables", "produce", "carrot", "tomato"] if w in words] or words[:3]
+            }
+
+        # 7. Ẩm thực & Bàn ăn (Culinary & Food)
+        if primary_word in ["burger", "sandwich", "food", "dish", "plate", "wine", "meat", "bread", "pizza", "bowl", "cheese"]:
             if "burger" in words and any(w in ["wine", "glass"] for w in words):
                 en = "A freshly prepared burger served on a plate with red wine on a warm dining table."
                 vn = "Bánh kẹp burger thơm ngon được bày trên đĩa cùng rượu vang trên bàn ăn ấm cúng."
@@ -573,9 +709,9 @@ class LocalOwlVitEngine:
                 vn = "Bữa ăn ngon miệng được bày biện chu đáo trên bàn ăn trong bầu không khí ấm cúng."
             return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
 
-        # 2. Xe máy & Phương tiện giao thông (Motorcycles & Vehicles)
-        vehicle_words = ["motorcycle", "motorbike", "scooter", "bicycle", "bike", "car"]
-        if any(w in vehicle_words for w in words):
+        # 8. Xe máy & Phương tiện giao thông (Motorcycles & Vehicles)
+        vehicle_words = ["motorcycle", "motorbike", "scooter", "bicycle", "bike", "car", "wheel", "handlebar"]
+        if primary_word in vehicle_words:
             parts_found = [display_names[w] for w in words if w not in vehicle_words]
             if parts_found:
                 parts_str = ", ".join(parts_found[:3])
@@ -586,30 +722,30 @@ class LocalOwlVitEngine:
                 vn = "Góc nhìn rõ nét về chiếc xe hiện đại xuất hiện trong khung cảnh đường phố đời thường."
             return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
 
-        # 3. Thú cưng (Cat & Dog)
-        if any(w in ["cat", "kitten", "whisker", "paw", "claw"] for w in words):
+        # 9. Thú cưng & Động vật (Cat, Dog, Birds)
+        if primary_word in ["cat", "kitten", "whisker", "paw", "claw"]:
             en = "An alert cat resting comfortably, showcasing its soft fur, delicate whiskers, and gentle posture."
             vn = "Chú mèo đang nằm nghỉ ngơi thoải mái, làm nổi bật bộ lông mềm, hàng râu tinh tế và dáng điệu thanh thoát."
             return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
-        if any(w in ["dog", "puppy", "snout"] for w in words):
+        if primary_word in ["dog", "puppy", "snout"]:
             en = "A friendly and playful dog bringing lively energy to the scene."
             vn = "Chú chó thân thiện và tinh nghịch mang lại bầu không khí vui vẻ, tràn đầy sức sống."
             return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
 
-        # 4. Công nghệ & Ba lô (Laptop & Backpack)
-        if any(w in ["laptop", "computer", "keyboard", "monitor", "screen"] for w in words):
+        # 10. Công nghệ & Ba lô (Laptop, Phone & Backpack)
+        if primary_word in ["laptop", "computer", "keyboard", "monitor", "screen", "mouse", "phone"]:
             en = "A modern digital workspace thoughtfully arranged with an illuminated display screen and keyboard."
             vn = "Góc làm việc công nghệ hiện đại với màn hình hiển thị sáng rõ và bàn phím ngăn nắp."
             return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
-        if any(w in ["backpack", "zipper", "strap", "buckle"] for w in words):
+        if primary_word in ["backpack", "zipper", "strap", "buckle"]:
             en = "A sturdy backpack designed for travel, featuring durable zippers, shoulder straps, and storage compartments."
             vn = "Chiếc ba lô du lịch bền chắc với các khóa kéo, quai đeo vai êm ái và ngăn chứa đồ tiện lợi."
             return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
 
-        # 5. Núi non & Thiên nhiên (Mountain & Nature)
-        if any(w in ["mountain", "mountain range", "peak", "summit", "cliff", "valley"] for w in words):
-            en = "A majestic mountain range rising into the sky with rugged peaks and deep valleys."
-            vn = "Dãy núi trùng điệp hùng vĩ vươn lên nền trời với những đỉnh chóp và thung lũng đá hiểm trở."
+        # 11. Núi non & Thiên nhiên (Mountain & Nature)
+        if primary_word in ["mountain", "mountain range", "peak", "summit", "cliff", "valley", "tree", "plant", "flower", "leaf"]:
+            en = "A majestic natural landscape rising under ambient lighting with serene outdoor contours."
+            vn = "Khung cảnh thiên nhiên khoáng đạt trải dài dưới ánh sáng tự nhiên với những đường nét thanh bình."
             return {"en": en, "vn": vn, "audio_text": en, "key_details": words[:3]}
 
         # 6. Tổng hợp Thích ứng Linh hoạt (Adaptive Synthesis) cho mọi vật thể khác
@@ -675,7 +811,11 @@ class LocalOwlVitEngine:
             # 1. Thuật toán Frame Delta Check (Tiết kiệm CPU & chống quá nhiệt)
             delta = self._check_frame_delta(pil_img)
             now = time.time()
-            if delta < 0.06 and self._last_result_cache and (now - self._last_cache_time < 3.0):
+            cache_key_roi = tuple(round(float(x), 2) for x in reticle_roi) if (reticle_roi and len(reticle_roi) == 4) else None
+            if (delta < 0.06 and self._last_result_cache and (now - self._last_cache_time < 2.5) and
+                self._last_cache_mode == scan_mode and
+                self._last_cache_roi == cache_key_roi and
+                self._last_cache_category == target_category):
                 cached = dict(self._last_result_cache)
                 cached["inference_time_ms"] = 3.5
                 cached["cached"] = True
@@ -714,13 +854,16 @@ class LocalOwlVitEngine:
             else:
                 v_img = adaptation_manager.extract_image_embedding(self.model, self.processor, pil_img, self.device)
 
-            # 2. Xây dựng danh sách text queries đa miền (Two-Stage Dynamic Retrieval & Few-Shot Cache)
+            # 2. Xây dựng danh sách text queries đa miền (Universal Prompt Ensembling & Few-Shot Cache)
             cached_override = None
+            prompt_to_canon = dict(PROMPT_TO_CANONICAL)
+
             if custom_queries and len(custom_queries) > 0:
                 raw_queries = custom_queries
+                prompt_to_canon = {q: q for q in raw_queries}
             else:
-                # Tra cứu Few-Shot Cache hoặc Sàng lọc Ngữ nghĩa Toàn cục O(1) từ 5.831 từ vựng
-                dynamic_queries, cached_match = adaptation_manager.prepare_dynamic_queries(
+                # Tra cứu Few-Shot Cache
+                _, cached_match = adaptation_manager.prepare_dynamic_queries(
                     image_embedding=v_img,
                     target_category=target_category,
                     domain=domain,
@@ -730,58 +873,47 @@ class LocalOwlVitEngine:
                 if cached_match and (not target_category or cached_match.get("word") == target_category or cached_match.get("category") == target_category):
                     cached_override = cached_match
 
-                # Lấy danh sách visual candidate queries cốt lõi (Anchors thị giác)
-                anchor_queries = build_candidate_queries(
-                    category=target_category,
-                    granularity=granularity,
-                    domain=domain
-                )
+                candidate_prompts = []
 
-                merged = []
+                # A. Nếu người dùng chọn danh mục cụ thể hoặc có gợi ý mục tiêu (target_category)
+                if target_category and target_category.strip():
+                    t_cat = target_category.strip().lower()
+                    if t_cat in CANONICAL_PROMPT_ENSEMBLES:
+                        candidate_prompts.extend(CANONICAL_PROMPT_ENSEMBLES[t_cat])
+                    else:
+                        candidate_prompts.append(f"{t_cat} object")
+                        prompt_to_canon[f"{t_cat} object"] = t_cat
+
+                    # Mở rộng các bộ phận vi mô tương ứng từ OBJECT_PARTS_TAXONOMY
+                    if t_cat in OBJECT_PARTS_TAXONOMY:
+                        parts = OBJECT_PARTS_TAXONOMY[t_cat].get("parts", {})
+                        for p_name in parts:
+                            if p_name in CANONICAL_PROMPT_ENSEMBLES:
+                                for ep in CANONICAL_PROMPT_ENSEMBLES[p_name]:
+                                    if ep not in candidate_prompts:
+                                        candidate_prompts.append(ep)
+                            else:
+                                if p_name not in candidate_prompts:
+                                    candidate_prompts.append(p_name)
+                                    prompt_to_canon[p_name] = p_name
+
+                # B. Chế độ Toàn cảnh Đa miền (Universal Open-World Scan: target_category=None)
+                if not candidate_prompts:
+                    candidate_prompts = list(UNIVERSAL_ANCHOR_PROMPTS)
+
+                # C. Bổ sung từ Few-Shot Cache nếu có
                 if cached_override:
-                    merged.append(cached_override["word"])
+                    c_word = cached_override["word"]
+                    if c_word in CANONICAL_PROMPT_ENSEMBLES:
+                        for cp in CANONICAL_PROMPT_ENSEMBLES[c_word]:
+                            if cp not in candidate_prompts:
+                                candidate_prompts.insert(0, cp)
+                    else:
+                        if c_word not in candidate_prompts:
+                            candidate_prompts.insert(0, c_word)
+                            prompt_to_canon[c_word] = c_word
 
-                # Mở rộng chi tiết vi mô tương ứng nếu dynamic_queries gợi ý chính xác
-                # 1. Sầu riêng (Chỉ mở rộng khi thực sự có durian trong dynamic_queries)
-                if any(w in ["durian"] for w in dynamic_queries[:4]):
-                    for f_micro in ["durian", "thorn", "spike", "flesh", "pulp", "rind", "stem", "seed"]:
-                        if f_micro not in merged:
-                            merged.append(f_micro)
-
-                # 2. Nấm & Rau củ (Mushroom & Vegetable Expansion)
-                mushroom_hints = ["mushroom", "mushrooms", "enoki", "enoki mushroom", "fungus"]
-                if any(w in mushroom_hints for w in dynamic_queries[:8]):
-                    for m_micro in ["enoki mushroom", "mushroom", "mushrooms", "stem", "cap", "fungus"]:
-                        if m_micro not in merged:
-                            merged.insert(0, m_micro)
-
-                # 3. Trứng (Egg Expansion)
-                egg_hints = ["egg", "boiled egg", "eggshell", "yolk", "egg white"]
-                if any(w in egg_hints for w in dynamic_queries[:6]):
-                    for e_micro in ["boiled egg", "peeled egg", "eggshell", "egg shell", "yolk", "egg white", "egg"]:
-                        if e_micro not in merged:
-                            merged.insert(0, e_micro)
-
-                if granularity in ['micro', 'deep']:
-                    for q in anchor_queries:
-                        if q not in merged:
-                            merged.append(q)
-                    for q in dynamic_queries:
-                        if q not in merged:
-                            merged.append(q)
-                        if len(merged) >= 32:
-                            break
-                else:
-                    for q in dynamic_queries[:12]:
-                        if q not in merged:
-                            merged.append(q)
-                    for q in anchor_queries:
-                        if q not in merged:
-                            merged.append(q)
-                        if len(merged) >= 32:
-                            break
-
-                raw_queries = merged[:32]
+                raw_queries = candidate_prompts[:38]
 
             # Thêm tiền tố mô tả tự nhiên để Vision-Language matching tốt hơn
             formatted_texts = [f"a photo of a {q.strip()}" for q in raw_queries]
@@ -817,6 +949,7 @@ class LocalOwlVitEngine:
             scores = results["scores"].cpu().numpy().tolist()
             labels_idx = results["labels"].cpu().numpy().tolist()
             raw_labels = [raw_queries[idx] for idx in labels_idx]
+            canonical_labels = [prompt_to_canon.get(lbl, prompt_to_canon.get(lbl.lower(), lbl)) for lbl in raw_labels]
 
             # 3.1 NẾU Ở CHẾ ĐỘ 'RETICLE': THỰC HIỆN FOCAL SUPER-RESOLUTION SCAN TRÊN VÙNG CẮT VÒNG ĐỎ
             if scan_mode == "reticle" and reticle_crop_img is not None:
@@ -845,7 +978,7 @@ class LocalOwlVitEngine:
 
                 c_boxes = crop_results["boxes"].cpu().numpy().tolist()
                 c_scores = crop_results["scores"].cpu().numpy().tolist()
-                c_labels = [raw_queries[idx] for idx in crop_results["labels"].cpu().numpy().tolist()]
+                c_labels = [prompt_to_canon.get(raw_queries[idx], raw_queries[idx]) for idx in crop_results["labels"].cpu().numpy().tolist()]
 
                 # Ánh xạ tọa độ từ vùng crop trở lại tọa độ ảnh gốc
                 for cb, cs, cl in zip(c_boxes, c_scores, c_labels):
@@ -861,17 +994,18 @@ class LocalOwlVitEngine:
 
                     boxes.insert(0, [full_x1, full_y1, full_x2, full_y2])
                     scores.insert(0, cs + 0.10) # Ưu tiên tối đa phát hiện trực tiếp trong vòng ngắm
-                    raw_labels.insert(0, cl)
+                    canonical_labels.insert(0, cl)
 
-            # 6. Lọc NMS chống trùng lặp
-            keep_indices = self._apply_nms(boxes, scores, raw_labels, iou_threshold=0.45)
+            # 6. Lọc Cross-Class NMS chống trùng lặp và triệt tiêu nhãn đối lập/nhiễu
+            keep_indices = self._apply_nms(boxes, scores, canonical_labels, iou_threshold=0.38, cross_class=True)
 
             candidates_list = []
-            seen_words = set()
+            word_counts = {}
 
             for idx in keep_indices:
-                word = raw_labels[idx]
-                if word in seen_words:
+                word = canonical_labels[idx]
+                # Cho phép tối đa 3 instances phân biệt về vị trí cho cùng 1 loại đối tượng (ví dụ 3 quả sầu riêng riêng biệt)
+                if word_counts.get(word, 0) >= 3:
                     continue
 
                 box = boxes[idx]
@@ -889,6 +1023,8 @@ class LocalOwlVitEngine:
                 box_w = norm_box["xmax"] - norm_box["xmin"]
                 box_h = norm_box["ymax"] - norm_box["ymin"]
                 box_area = box_w * box_h
+                if (box_w > 0.85 and box_h > 0.85) or (box_area > 0.70):
+                    continue
                 if (box_w > 0.80 or box_area > 0.40) and score < 0.22 and word in ["plant", "building", "street", "sky"]:
                     continue
 
@@ -910,7 +1046,7 @@ class LocalOwlVitEngine:
 
                     dist_to_reticle_center = ((bx_center - rx_center) / rw)**2 + ((by_center - ry_center) / rh)**2
 
-                seen_words.add(word)
+                word_counts[word] = word_counts.get(word, 0) + 1
                 meta = get_part_info(word, parent_obj=target_category, domain=domain)
 
                 candidates_list.append({
@@ -952,20 +1088,26 @@ class LocalOwlVitEngine:
             if has_specific_object and len(detected_parts) > 1:
                 detected_parts = [p for p in detected_parts if p["word"] not in ["food", "produce", "object", "item"]]
 
-            # 6.1 Áp dụng Few-Shot Override nếu tìm thấy mẫu đã sửa nhãn trong bộ nhớ
+            # 6.1 Áp dụng Few-Shot Override an toàn (Chống ngộ nhận và cache poisoning)
             if cached_override and len(detected_parts) > 0:
                 cached_word = cached_override["word"]
-                meta = get_part_info(cached_word, domain=cached_override.get("domain", domain))
-                detected_parts[0]["word"] = cached_word
-                detected_parts[0]["display_name"] = meta.get("display_name", cached_word.capitalize())
-                detected_parts[0]["ipa"] = cached_override.get("ipa") or meta.get("ipa", "")
-                detected_parts[0]["vn_phonetic"] = cached_override.get("vn_phonetic") or meta.get("vn_phonetic", "")
-                detected_parts[0]["meaning"] = cached_override.get("meaning") or meta.get("meaning", "Vật thể đã hiệu chuẩn")
-                detected_parts[0]["cefr"] = cached_override.get("cefr") or meta.get("cefr", "B1")
-                detected_parts[0]["confidence"] = 0.99
-                detected_parts[0]["few_shot_matched"] = True
-                primary_obj = cached_word
-            elif cached_override and len(detected_parts) == 0:
+                matched_part = next((p for p in detected_parts if p["word"] == cached_word), None)
+                if matched_part:
+                    matched_part["confidence"] = 0.99
+                    matched_part["few_shot_matched"] = True
+                    detected_parts.remove(matched_part)
+                    detected_parts.insert(0, matched_part)
+                elif cached_override.get("match_similarity", 0.0) >= 0.96 and detected_parts[0]["confidence"] < 0.20:
+                    meta = get_part_info(cached_word, domain=cached_override.get("domain", domain))
+                    detected_parts[0]["word"] = cached_word
+                    detected_parts[0]["display_name"] = meta.get("display_name", cached_word.capitalize())
+                    detected_parts[0]["ipa"] = cached_override.get("ipa") or meta.get("ipa", "")
+                    detected_parts[0]["vn_phonetic"] = cached_override.get("vn_phonetic") or meta.get("vn_phonetic", "")
+                    detected_parts[0]["meaning"] = cached_override.get("meaning") or meta.get("meaning", "Vật thể đã hiệu chuẩn")
+                    detected_parts[0]["cefr"] = cached_override.get("cefr") or meta.get("cefr", "B1")
+                    detected_parts[0]["confidence"] = 0.99
+                    detected_parts[0]["few_shot_matched"] = True
+            elif cached_override and len(detected_parts) == 0 and cached_override.get("match_similarity", 0.0) >= 0.96:
                 cached_word = cached_override["word"]
                 meta = get_part_info(cached_word, domain=cached_override.get("domain", domain))
                 detected_parts.append({
@@ -990,9 +1132,10 @@ class LocalOwlVitEngine:
             is_rejected = False
             rejection_message = None
 
-            primary_obj = target_category or (detected_parts[0]["word"] if detected_parts else "unknown")
-            if cached_override:
-                primary_obj = cached_override.get("word", primary_obj)
+            if any(p.get("few_shot_matched") for p in detected_parts):
+                primary_obj = detected_parts[0]["word"]
+            else:
+                primary_obj = target_category or (detected_parts[0]["word"] if detected_parts else "unknown")
 
             if len(detected_parts) == 0:
                 is_rejected = True
@@ -1053,6 +1196,9 @@ class LocalOwlVitEngine:
             # Cập nhật cache
             self._last_result_cache = final_result
             self._last_cache_time = now
+            self._last_cache_mode = scan_mode
+            self._last_cache_roi = cache_key_roi
+            self._last_cache_category = target_category
 
             return final_result
 
